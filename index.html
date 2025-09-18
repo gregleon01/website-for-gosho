@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en" x-data="app()" x-init="init()">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AquaFlow Nexus — Elegant Water Ops</title>
+
+  <!-- Tailwind CSS (Play CDN) -->
+  <script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            ink: '#0b1020',
+            neon: {
+              emerald: '#10b981',
+              teal: '#14b8a6',
+              purple: '#8b5cf6'
+            }
+          },
+          boxShadow: {
+            glass: '0 1px 1px rgba(2,8,20,.06), 0 12px 30px rgba(2,8,20,.08)',
+            neon: '0 0 0 .5px rgba(99,102,241,.45), 0 8px 24px rgba(139,92,246,.25), inset 0 0 0 1px rgba(255,255,255,.05)'
+          },
+          backdropBlur: {
+            xs: '2px'
+          },
+          fontFamily: {
+            display: ["Inter", "ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Helvetica", "Arial"]
+          }
+        }
+      }
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Alpine.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <!-- Lenis (smooth scroll) -->
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.39/bundled/lenis.min.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+
+  <!-- Lottie -->
+  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
+
+  <!-- Icons (Lucide) -->
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
+
+  <!-- VanillaTilt (3D tilt on hover) -->
+  <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.0/dist/vanilla-tilt.min.js"></script>
+
+  <style>
+    [x-cloak]{ display:none !important; }
+    .glass {
+      background: linear-gradient(180deg, rgba(255,255,255,.65), rgba(255,255,255,.5));
+      backdrop-filter: blur(10px);
+    }
+    .dark .glass {
+      background: linear-gradient(180deg, rgba(15,23,42,.5), rgba(15,23,42,.35));
+      backdrop-filter: blur(10px);
+    }
+    .neon-ring {
+      box-shadow: 0 0 0 1px rgba(20,184,166,.4), 0 10px 30px rgba(16,185,129,.2), inset 0 0 0 1px rgba(255,255,255,.06);
+    }
+
+    /* Cursor glow (non-interfering, pointer-events: none) */
+    .cursor-glow {
+      position: fixed;
+      left: 0; top: 0;
+      width: 42px; height: 42px;
+      margin-left: -21px; margin-top: -21px;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 60;
+      mix-blend-mode: screen;
+      background: radial-gradient(closest-side, rgba(34,197,94,0.45), rgba(59,130,246,0.25) 55%, transparent 70%);
+      filter: blur(6px);
+      transform: translate3d(-100px, -100px, 0) scale(0.9);
+      opacity: 0.85;
+    }
+    /* Floating blobs for hero gradients */
+    @keyframes float {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+      50%  { transform: translate3d(0, -14px, 0) rotate(3deg); }
+      100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    }
+    .float-slow   { animation: float 14s ease-in-out infinite; will-change: transform; }
+    .float-med    { animation: float 10s ease-in-out infinite; will-change: transform; }
+    .float-fast   { animation: float 7s  ease-in-out infinite; will-change: transform; }
+    /* Water FX under charts */
+    .water-wrap { position: relative; }
+    .water-canvas { position:absolute; inset:0; pointer-events:none; z-index:0; }
+    .water-wrap canvas[id^='chart'] { position: relative; z-index: 1; }
+    .water2d-canvas { position:absolute; inset:0; pointer-events:none; z-index:0; }
+    .water2d-canvas-top { position:absolute; inset:0; pointer-events:none; z-index:2; }
+    /* Jelly cards */
+    .jelly-card { backdrop-filter: blur(10px); }
+    .jelly-card::before {
+      content: ""; position: absolute; inset: 0; border-radius: 1rem; pointer-events: none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.08);
+    }
+    .jelly-card::after {
+      content: ""; position: absolute; inset: -2px; border-radius: 1.1rem; pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.02));
+      mask: radial-gradient(120% 120% at 10% 0%, black 20%, transparent 60%);
+    }
+    .jelly-layers { overflow: hidden; border-radius: 1rem; }
+    .jelly-highlight,
+    .jelly-shine { position:absolute; inset:0; }
+    .jelly-highlight {
+      background: radial-gradient(400px 300px at var(--mx,60%) var(--my,30%), rgba(255,255,255,0.15), transparent 60%);
+      mix-blend-mode: screen; filter: blur(8px);
+    }
+    .jelly-shine {
+      background: conic-gradient(from 210deg at var(--mx,60%) var(--my,30%), rgba(255,255,255,0.20), rgba(255,255,255,0.05), transparent 40%);
+      opacity: .6; filter: blur(10px);
+    }
+    .dark .jelly-highlight { background: radial-gradient(400px 300px at var(--mx,60%) var(--my,30%), rgba(255,255,255,0.10), transparent 60%); }
+    .dark .jelly-shine { opacity: .45; }
+    @media (prefers-reduced-motion: reduce) {
+      .cursor-glow { display: none; }
+      .float-slow, .float-med, .float-fast { animation: none; }
+    }
+  </style>
+
+  <noscript>
+    <div style="padding:12px; background:#fee2e2; color:#7f1d1d; text-align:center; font-family:system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;">
+      JavaScript is disabled. Please enable it to view the interactive dashboard.
+    </div>
+  </noscript>
+</head>
+<body class="font-display bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-200 selection:bg-purple-500/20 selection:text-purple-100">
+
+  <!-- Top Nav -->
+  <header class="sticky top-0 z-50 border-b border-white/20 dark:border-slate-800/80 glass">
+    <div class="mx-auto max-w-7xl h-16 px-4 sm:px-6 lg:px-8 flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <div class="h-9 w-9 rounded-xl bg-gradient-to-tr from-teal-500 to-purple-500 grid place-items-center shadow-md text-white neon-ring">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l6 3-6 3-6-3 6-3Z"/><path d="M18 6v6l-6 3-6-3V6"/><path d="M6 12v6l6 3 6-3v-6"/></svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-xl font-semibold tracking-tight">AquaFlow Nexus</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Elegant Water Operations</div>
+        </div>
+      </div>
+
+      <!-- Tabs (Desktop) -->
+      <nav class="ml-6 hidden md:flex gap-1 text-sm">
+        <button @click="tab='dashboard'; scrollToId('hero')" :class="tab==='dashboard' ? 'px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium' : 'px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'">Dashboard</button>
+        <button @click="tab='reports'; scrollToId('reports')" :class="tab==='reports' ? 'px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium' : 'px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'">Reports</button>
+        <button @click="tab='agents'; scrollToId('agents')" :class="tab==='agents' ? 'px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium' : 'px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'">AI Agents</button>
+      </nav>
+
+      <!-- Magic Dropdown (Mobile/Quick) -->
+      <div class="relative md:ml-2" x-data="{open:false}" @keydown.escape.window="open=false">
+        <button @click="open=!open" class="px-3 py-2 text-sm rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 flex items-center gap-2">
+          <i data-lucide="wand-2" class="h-4 w-4"></i>
+          Switch
+          <i data-lucide="chevron-down" class="h-4 w-4"></i>
+        </button>
+        <div x-show="open" x-transition.opacity x-transition.scale.origin.top.right @click.outside="open=false" class="absolute right-0 mt-2 w-56 z-50">
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-2 shadow-2xl">
+            <button @click="tab='dashboard'; open=false; scrollToId('hero')" class="w-full text-left px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2"><i data-lucide="layout-dashboard" class="h-4 w-4"></i> Dashboard</button>
+            <button @click="tab='reports'; open=false; scrollToId('reports')" class="w-full text-left px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2"><i data-lucide="bar-chart-3" class="h-4 w-4"></i> Reports</button>
+            <button @click="tab='agents'; open=false; scrollToId('agents')" class="w-full text-left px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2"><i data-lucide="bot" class="h-4 w-4"></i> AI Agents</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ml-auto flex items-center gap-2">
+        <div class="text-[11px] rounded-full px-2.5 py-1 border border-slate-200/70 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 inline-flex items-center gap-2">
+          <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span>
+          Operational
+        </div>
+        <button @click="toggleDark()" class="px-3 py-2 text-sm rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 flex items-center gap-2">
+          <i data-lucide="moon" class="h-4 w-4"></i> Theme
+        </button>
+        <button @click="openSettings=true" class="px-3 py-2 text-sm rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 flex items-center gap-2">
+          <i data-lucide="sliders-horizontal" class="h-4 w-4"></i> Settings
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="hero" class="relative overflow-hidden">
+    <!-- Neon gradients -->
+    <div class="pointer-events-none absolute inset-0 -z-10">
+      <div class="absolute -top-20 -left-32 h-72 w-72 bg-emerald-400/30 blur-3xl rounded-full"></div>
+      <div class="absolute top-10 -right-40 h-72 w-72 bg-purple-500/25 blur-3xl rounded-full"></div>
+      <div class="absolute bottom-0 left-1/3 h-60 w-60 bg-teal-400/20 blur-3xl rounded-full"></div>
+    </div>
+
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+      <div class="space-y-5 will-change-transform">
+        <h1 class="text-4xl md:text-6xl font-black tracking-tight leading-tight">
+          Orchestrate Water Intelligence
+          <span class="block bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-teal-300 to-purple-400">with Over-the-Top Elegance</span>
+        </h1>
+        <p class="text-slate-600 dark:text-slate-300 text-lg">Realtime monitoring, predictive insights, and AI assistance — wrapped in glassmorphism and neon calm. Smooth as water, sharp as signal.</p>
+        <div class="flex items-center gap-3">
+          <a href="#dashboard" @click.prevent="tab='dashboard'; scrollToId('dashboard')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 transition">View Dashboard</a>
+          <a href="#reports" @click.prevent="tab='reports'; scrollToId('reports')" class="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-800 glass hover:bg-white/80 dark:hover:bg-slate-900/60 transition">Explore Reports</a>
+        </div>
+        <!-- Lottie divider -->
+        <div id="hero-lottie" class="h-20 opacity-80"></div>
+      </div>
+
+      <!-- Three.js canvas -->
+      <div class="relative">
+        <canvas id="heroThree" class="w-full h-[340px] md:h-[460px] rounded-2xl border border-white/20 dark:border-slate-800 glass shadow-glass"></canvas>
+        <div class="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-white/10"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dashboard (KPIs + charts) -->
+  <main id="dashboard" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+    <!-- Scenario Control -->
+    <section class="rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 shadow-glass flex flex-col gap-4 md:flex-row md:items-center" data-scenario-panel>
+      <div class="flex-1 min-w-[220px]">
+        <div class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Active Scenario</div>
+        <div class="mt-1 text-2xl font-semibold text-slate-800 dark:text-slate-100" x-text="scenarioConfig?.title ?? 'Scenario Composer'"></div>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 max-w-xl" x-text="scenarioConfig?.description ?? 'Blend telemetry, operational goals, and AI orchestration profiles.'"></p>
+        <template x-if="scenarioConfig?.badges?.length">
+          <div class="mt-3 flex flex-wrap gap-2">
+            <template x-for="badge in scenarioConfig.badges" :key="badge">
+              <span class="text-[10px] tracking-wide uppercase bg-emerald-500/10 text-emerald-500 dark:text-emerald-300 border border-emerald-400/20 rounded-full px-2 py-1" x-text="badge"></span>
+            </template>
+          </div>
+        </template>
+      </div>
+
+      <div class="flex-1 w-full flex flex-col gap-3">
+        <div class="flex flex-wrap gap-2">
+          <template x-for="s in scenarios" :key="s.id">
+            <button class="px-3 py-2 rounded-lg border border-white/10 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 text-left text-sm transition hover:border-emerald-400/40 hover:shadow-md"
+              :class="scenario === s.id ? 'ring-1 ring-emerald-400/50 shadow-lg shadow-emerald-500/20 text-emerald-500 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-300'"
+              @click="applyScenario(s.id)">
+              <div class="font-medium" x-text="s.label"></div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400" x-text="s.subtitle"></div>
+            </button>
+          </template>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <div class="flex items-center gap-2">
+            <span class="uppercase tracking-wide">Window</span>
+            <span class="text-sm font-semibold text-slate-700 dark:text-slate-200" x-text="days + ' days'"></span>
+          </div>
+          <input type="range" min="7" max="120" step="1" class="w-40 md:w-52 accent-emerald-600" :value="days" @input="setDays($event.target.value)">
+          <button class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:border-emerald-400/40 transition text-slate-600 dark:text-slate-200"
+            data-auto-btn
+            @click="toggleAutoPlay()">
+            <span class="relative flex items-center">
+              <svg x-show="!autoPlaying" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="10 8 16 12 10 16 10 8"></polygon>
+              </svg>
+              <svg x-show="autoPlaying" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="10" y1="15" x2="10" y2="9"></line>
+                <line x1="14" y1="15" x2="14" y2="9"></line>
+              </svg>
+            </span>
+            <span x-text="autoPlaying ? 'Pause auto flow' : 'Auto play updates'"></span>
+          </button>
+          <button class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:border-emerald-400/40 transition text-slate-600 dark:text-slate-200"
+            @click="cycleScenario(1)">
+            <i data-lucide="refresh-ccw" class="h-4 w-4"></i>
+            Cycle
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Row -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <template x-for="k in kpis" :key="k.id">
+        <article class="group rounded-2xl glass border border-white/10 dark:border-slate-800 p-4 shadow-glass hover:shadow-xl transition will-change-transform" :data-kpi="k.id">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs text-slate-500 dark:text-slate-400" x-text="k.label"></div>
+              <div class="mt-1 text-2xl font-semibold" :class="k.accent" x-text="k.value"></div>
+            </div>
+            <i :data-lucide="k.icon" class="h-5 w-5 text-slate-400 group-hover:text-slate-300"></i>
+          </div>
+          <div class="mt-3 h-10">
+            <canvas :id="`spark_${k.id}`"></canvas>
+          </div>
+          <div class="mt-2 text-[11px] text-slate-500 dark:text-slate-400" x-text="k.meta"></div>
+        </article>
+      </template>
+    </section>
+
+    <!-- Main Charts -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <article class="rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 shadow-glass reveal">
+        <div class="flex items-center justify-between">
+          <div class="font-semibold">Flow (last <span x-text="days"></span> days)</div>
+          <button class="text-sm text-teal-500 hover:underline" @click="randomize()">Regenerate</button>
+        </div>
+        <div class="mt-1 text-xs text-slate-500 dark:text-slate-400" x-text="scenarioConfig?.flowNote ?? 'Adaptive baseline with wave-synced modulation.'"></div>
+        <div class="mt-3 h-[280px] water-wrap">
+          <canvas id="chartFlow"></canvas>
+        </div>
+      </article>
+      <article class="rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 shadow-glass reveal">
+        <div class="font-semibold">Pressure Stability</div>
+        <div class="mt-1 text-xs text-slate-500 dark:text-slate-400" x-text="scenarioConfig?.pressureNote ?? 'Hold steady near 4.2 bar with micro-ripple damping.'"></div>
+        <div class="mt-3 h-[280px] water-wrap">
+          <canvas id="chartPressure"></canvas>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Reports -->
+  <section id="reports" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+    <div class="flex items-center justify-between">
+      <h2 class="text-2xl md:text-3xl font-bold">Reports</h2>
+      <div class="rounded-xl glass border border-white/10 dark:border-slate-800 p-1 inline-flex text-sm" x-data="{tab:'monthly'}">
+        <button @click="reportsTab='monthly'" :class="reportsTab==='monthly' ? 'px-3 py-1.5 rounded-lg bg-slate-100/60 dark:bg-slate-800' : 'px-3 py-1.5 rounded-lg'">Monthly</button>
+        <button @click="reportsTab='losses'" :class="reportsTab==='losses' ? 'px-3 py-1.5 rounded-lg bg-slate-100/60 dark:bg-slate-800' : 'px-3 py-1.5 rounded-lg'">Losses</button>
+        <button @click="reportsTab='energy'" :class="reportsTab==='energy' ? 'px-3 py-1.5 rounded-lg bg-slate-100/60 dark:bg-slate-800' : 'px-3 py-1.5 rounded-lg'">Energy</button>
+      </div>
+    </div>
+    <p class="text-sm text-slate-600 dark:text-slate-300 max-w-3xl" x-text="scenarioConfig?.reports?.summary ?? 'Blend bar, doughnut, and agent telemetry depending on the active scenario to audit network balance.'"></p>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <article class="relative rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 lg:col-span-2 reveal">
+        <div class="font-semibold">Consumption by Zone</div>
+        <div class="mt-3 h-[320px] water-wrap">
+          <canvas id="chartBar"></canvas>
+        </div>
+      </article>
+      <article class="relative rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 reveal">
+        <div class="font-semibold">Loss Composition</div>
+        <div class="mt-3 h-[320px] water-wrap">
+          <canvas id="chartDonut"></canvas>
+        </div>
+      </article>
+    </div>
+
+    <article class="rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 reveal">
+      <div class="font-semibold">Summary (last 30 days)</div>
+      <div class="mt-3 overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="text-left text-slate-500">
+            <tr>
+              <th class="py-2 pr-4">Metric</th>
+              <th class="py-2 pr-4">Value</th>
+              <th class="py-2 pr-4">Trend</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/10 dark:divide-slate-800">
+            <tr><td class="py-2 pr-4">Total Consumption</td><td class="py-2 pr-4">68,420 m³</td><td class="py-2 pr-4 text-emerald-500">-3.1%</td></tr>
+            <tr><td class="py-2 pr-4">NRW</td><td class="py-2 pr-4">19.4%</td><td class="py-2 pr-4 text-amber-400">+0.6%</td></tr>
+            <tr><td class="py-2 pr-4">Leak Events</td><td class="py-2 pr-4">12</td><td class="py-2 pr-4 text-emerald-500">-2</td></tr>
+            <tr><td class="py-2 pr-4">Energy Intensity</td><td class="py-2 pr-4">0.48 kWh/m³</td><td class="py-2 pr-4 text-emerald-500">-0.03</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <!-- AI Agents -->
+  <section id="agents" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 space-y-8">
+    <div class="flex items-center justify-between">
+      <h2 class="text-2xl md:text-3xl font-bold">AI Agents</h2>
+      <div class="text-sm text-slate-500 dark:text-slate-400">Toggle details to peek into decision traces.</div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      <template x-for="a in agents" :key="a.id">
+        <article class="rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 shadow-glass hover:shadow-xl transition reveal">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-xs text-slate-500" x-text="a.role"></div>
+              <div class="text-lg font-semibold mt-1" x-text="a.name"></div>
+            </div>
+            <span class="text-[11px] px-2 py-1 rounded-full"
+              :class="{
+                'bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-400/30': a.status==='running',
+                'bg-amber-500/10 text-amber-400 ring-1 ring-amber-400/30': a.status==='idle',
+                'bg-rose-500/10 text-rose-400 ring-1 ring-rose-400/30': a.status==='error',
+              }"
+              x-text="a.status.toUpperCase()"></span>
+          </div>
+
+          <div class="mt-3 grid grid-cols-3 gap-3 text-center">
+            <div class="rounded-xl border border-white/10 dark:border-slate-800 p-3">
+              <div class="text-[10px] text-slate-500">Tasks</div>
+              <div class="text-xl font-semibold" x-text="a.metrics.tasks"></div>
+            </div>
+            <div class="rounded-xl border border-white/10 dark:border-slate-800 p-3">
+              <div class="text-[10px] text-slate-500">Queue</div>
+              <div class="text-xl font-semibold" x-text="a.metrics.queue"></div>
+            </div>
+            <div class="rounded-xl border border-white/10 dark:border-slate-800 p-3">
+              <div class="text-[10px] text-slate-500">Latency</div>
+              <div class="text-xl font-semibold"><span x-text="a.metrics.latency"></span> ms</div>
+            </div>
+          </div>
+
+          <div class="mt-3 text-xs text-slate-500">Next: <span class="font-medium" x-text="a.next"></span></div>
+
+          <!-- Agent controls -->
+          <div class="mt-3 grid grid-cols-3 gap-2 text-xs">
+            <div class="rounded-lg border border-white/10 dark:border-slate-800 p-2 text-left">
+              <div class="text-[10px] text-slate-500 mb-1">Mode</div>
+              <div class="inline-flex rounded-md overflow-hidden border border-white/10 dark:border-slate-800">
+                <button :class="a.config.mode==='auto' ? 'px-2 py-1 bg-slate-100/60 dark:bg-slate-800' : 'px-2 py-1'" @click="setAgentMode(a,'auto')">Auto</button>
+                <button :class="a.config.mode==='manual' ? 'px-2 py-1 bg-slate-100/60 dark:bg-slate-800' : 'px-2 py-1'" @click="setAgentMode(a,'manual')">Manual</button>
+              </div>
+            </div>
+            <div class="rounded-lg border border-white/10 dark:border-slate-800 p-2 text-left">
+              <div class="text-[10px] text-slate-500 mb-1">Priority</div>
+              <input type="range" min="1" max="5" :value="a.config.priority" @input="setAgentPriority(a, $event.target.value)" class="w-full accent-emerald-600" />
+              <div class="text-[10px] mt-1">P<span x-text="a.config.priority"></span></div>
+            </div>
+            <div class="rounded-lg border border-white/10 dark:border-slate-800 p-2 text-left">
+              <div class="text-[10px] text-slate-500 mb-1">Zone</div>
+              <select class="w-full bg-transparent" @change="setAgentZone(a,$event.target.value)">
+                <option>All</option>
+                <option>Zone A</option>
+                <option>Zone B</option>
+                <option>Zone C</option>
+                <option>Zone D</option>
+                <option>District 3</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center gap-2">
+            <button class="rounded-lg px-3 py-1.5 text-xs border border-white/10 dark:border-slate-800 glass hover:bg-white/70 dark:hover:bg-slate-900/70" @click="runAgentNow(a)">
+              <i data-lucide="play" class="h-4 w-4"></i>
+            </button>
+            <button class="rounded-lg px-3 py-1.5 text-xs border border-white/10 dark:border-slate-800 glass hover:bg-white/70 dark:hover:bg-slate-900/70" @click="toggleAgent(a)" x-text="a.status==='running'?'Pause':'Start'"></button>
+            <label class="inline-flex items-center gap-1 text-[11px]"><input type="checkbox" class="accent-emerald-600" :checked="a.config.alerts" @change="a.config.alerts=$event.target.checked"> Alerts</label>
+            <button class="rounded-lg px-3 py-1.5 text-xs border border-white/10 dark:border-slate-800 glass hover:bg-white/70 dark:hover:bg-slate-900/70" @click="a.open=!a.open">Details</button>
+          </div>
+
+          <div x-show="a.open" x-transition.opacity class="mt-4 text-sm rounded-xl border border-white/10 dark:border-slate-800 p-4 bg-white/50 dark:bg-slate-900/40">
+            <div class="font-medium mb-1">Recent Trace</div>
+            <template x-if="a.trace.length===0">
+              <ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-300">
+                <li>Evaluated leak heuristic on Zone C (score=0.72)</li>
+                <li>Reprioritized job queue based on SLA risk</li>
+                <li>Checked sensor health heartbeat window (offline &gt; 10m)</li>
+                <li>Pressure guard: thresholds at 3.8–4.6 bar (if &lt; 3.8 then alert)</li>
+              </ul>
+            </template>
+            <ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-300" x-show="a.trace.length>0">
+              <template x-for="t in a.trace" :key="t"><li x-text="t"></li></template>
+            </ul>
+          </div>
+        </article>
+      </template>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="relative border-t border-white/10 dark:border-slate-800/80 glass">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-between">
+      <div class="text-xs text-slate-500">© <span x-text="new Date().getFullYear()"></span> AquaFlow Nexus · Crafted with care.</div>
+      <button @click="scrollToId('hero')" class="px-3 py-2 text-sm rounded-lg border border-white/10 dark:border-slate-800 glass hover:bg-white/70 dark:hover:bg-slate-900/70 inline-flex items-center gap-2">
+        <i data-lucide="arrow-up" class="h-4 w-4"></i> Back to top
+      </button>
+    </div>
+  </footer>
+
+  <!-- Settings Modal -->
+  <div x-show="openSettings" x-transition.opacity class="fixed inset-0 z-[60] bg-slate-900/50"></div>
+  <div x-show="openSettings" x-transition class="fixed inset-0 z-[70] grid place-items-center p-4">
+    <div @click.outside="openSettings=false" class="w-full max-w-lg rounded-2xl glass border border-white/10 dark:border-slate-800 p-6 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div class="text-lg font-semibold">Settings</div>
+        <button @click="openSettings=false" class="rounded-lg p-2 hover:bg-white/60 dark:hover:bg-slate-800/60"><i data-lucide="x" class="h-4 w-4"></i></button>
+      </div>
+      <div class="mt-4 space-y-4 text-sm">
+        <div>
+          <div class="text-slate-500 mb-1">Theme</div>
+          <div class="flex items-center gap-2">
+            <button class="px-3 py-2 rounded-lg border border-white/10 dark:border-slate-800 glass" @click="setLight()">Light</button>
+            <button class="px-3 py-2 rounded-lg border border-white/10 dark:border-slate-800 glass" @click="setDark()">Dark</button>
+          </div>
+        </div>
+        <div>
+          <div class="text-slate-500 mb-1">Notifications</div>
+          <label class="flex items-center gap-2"><input type="checkbox" class="accent-emerald-600" checked /> Pressure &lt; 3.8 bar for 5m</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="accent-emerald-600" checked /> Leak probability &gt; 0.7</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="accent-emerald-600" /> Sensor offline &gt; 10m</label>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button @click="openSettings=false" class="px-4 py-2 rounded-lg border border-white/10 dark:border-slate-800 glass hover:bg-white/70 dark:hover:bg-slate-900/70">Close</button>
+        <button class="px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-teal-500 text-white shadow-lg">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function app(){
+      return {
+        // state
+        tab: 'dashboard',
+        openSettings: false,
+        days: 30,
+        scenario: 'baseline',
+        scenarioConfig: null,
+        autoPlaying: false,
+        _autoTimer: null,
+        _waterFrame: 0,
+        charts: { flow:null, pressure:null, bar:null, donut:null },
+        sparks: {},
+        waterFx: {},
+        water2d: {},
+        chartFX: {},
+        _last: { flow:[], pressure:[] },
+        reportsTab: 'monthly',
+        kpiDefs: [
+          { id:'savings', label:'Water Savings', value:'23.7%', meta:'Est. monthly: €18,450', icon:'percent', accent:'text-emerald-500' },
+          { id:'sensors', label:'Active Sensors', value:'182 / 200', meta:'Uptime 99.2%', icon:'rss', accent:'text-teal-400' },
+          { id:'flow', label:'Current Flow', value:'847 L/min', meta:'Peak: 1,380', icon:'activity', accent:'text-purple-400' },
+          { id:'pressure', label:'System Pressure', value:'4.2 bar', meta:'Pump eff.: 86%', icon:'gauge', accent:'text-emerald-400' },
+        ],
+        kpis: [],
+        agentDefaults: [],
+        agents: [
+          {id:'A1', name:'Leak Detection Agent', role:'Acoustic + pressure deltas', status:'running', open:false, next:'Score candidate leak in Zone C',
+            config:{ mode:'auto', priority:4, zone:'Zone C', alerts:true }, trace:[], metrics:{tasks:12, queue:3, latency:48}},
+          {id:'A2', name:'Flow Anomaly Agent', role:'Statistical drift + FFT', status:'idle', open:false, next:'Schedule baseline refresh',
+            config:{ mode:'manual', priority:2, zone:'All', alerts:false }, trace:[], metrics:{tasks:8, queue:0, latency:35}},
+          {id:'A3', name:'Maintenance Scheduler', role:'Work order planning', status:'running', open:false, next:'Generate crew route plan',
+            config:{ mode:'auto', priority:3, zone:'Zone D', alerts:true }, trace:[], metrics:{tasks:21, queue:5, latency:62}},
+          {id:'A4', name:'Sensor Health Agent', role:'Calibration + uptime', status:'running', open:false, next:'Probe gateways for 2 offline meters',
+            config:{ mode:'auto', priority:3, zone:'Zone A', alerts:true }, trace:[], metrics:{tasks:16, queue:2, latency:41}},
+          {id:'A5', name:'Water Quality Agent', role:'pH, turbidity, residual', status:'idle', open:false, next:'Recompute thresholds for summer',
+            config:{ mode:'manual', priority:2, zone:'Zone B', alerts:false }, trace:[], metrics:{tasks:9, queue:1, latency:55}},
+          {id:'A6', name:'NRW Optimizer', role:'Loss minimization engine', status:'running', open:false, next:'Tune district valves D3/D4',
+            config:{ mode:'auto', priority:5, zone:'District 3', alerts:true }, trace:[], metrics:{tasks:17, queue:4, latency:52}},
+        ],
+        scenarios: [
+          {
+            id:'baseline',
+            label:'Baseline',
+            subtitle:'Nominal demand',
+            title:'Baseline Efficiency',
+            description:'Steady load with gentle tidal swings; perfect for verifying instrumentation.',
+            badges:['Leakage < 2%','Energy mode: Balanced','AI cadence: Routine'],
+            days: 30,
+            flow:{ base: 840, noise:0.18, trend:0.02, pulse:0.018, wave:1.35, round:true, min:620, max:980 },
+            pressure:{ base: 4.2, noise:0.06, trend:0.01, pulse:0.012, wave:1.6, round:false, min:3.6, max:4.8 },
+            flowNote:'Nominal demand with mild evening uplift.',
+            pressureNote:'Hold 4.2 bar with auto-damping pulses.',
+            reports:{
+              summary:'Baseline report: confirm non-revenue water mix and production balance.',
+              bar:{ labels:['Central','North','Riverside','East','West'], data:[18240,14110,12190,11230,8240] },
+              donut:{ labels:['Leaks','Theft','Metering','Other'], data:[54,18,20,8] }
+            },
+            kpis:{
+              savings:{ value:'23.7%', meta:'Est. monthly: €18,450' },
+              sensors:{ value:'182 / 200', meta:'Uptime 99.2%' },
+              flow:{ value:'847 L/min', meta:'Peak: 1,380' },
+              pressure:{ value:'4.2 bar', meta:'Pump eff.: 86%' }
+            }
+          },
+          {
+            id:'drought',
+            label:'Drought Response',
+            subtitle:'Restriction mode',
+            title:'Drought Response',
+            description:'Demand caps active, pressure intentionally lowered; watch NRW and prioritize leakage hunts.',
+            badges:['Stage 2 restrictions','Priority: Leak triage','Energy saver mode'],
+            days: 45,
+            flow:{ base: 640, noise:0.14, trend:-0.05, pulse:0.015, wave:1.25, round:true, min:420, max:760 },
+            pressure:{ base: 3.7, noise:0.05, trend:-0.03, pulse:0.008, wave:1.4, round:false, min:3.1, max:4.1 },
+            flowNote:'Restriction curves enforce 15% reduction; spikes trimmed with valve plan.',
+            pressureNote:'Lowered baseline to preserve reservoirs; alerts tighten at 3.4 bar.',
+            reports:{
+              summary:'Restriction period KPI: losses double-weighted, theft risk elevated at rural taps.',
+              bar:{ labels:['Central','North','Riverside','East','West'], data:[15210,11840,9920,9150,6420] },
+              donut:{ labels:['Leaks','Theft','Metering','Emergency'], data:[35,22,27,16] }
+            },
+            kpis:{
+              savings:{ value:'31.4%', meta:'Capex deferral: €24,900' },
+              sensors:{ value:'176 / 200', meta:'Uptime 96.8%' },
+              flow:{ value:'612 L/min', meta:'Peak: 820' },
+              pressure:{ value:'3.7 bar', meta:'Pump eff.: 79%' }
+            },
+            agents:{
+              A1:{ status:'running', metrics:{ tasks:18, queue:6, latency:55 }, next:'Deploy crew to Zone B pinch' },
+              A2:{ status:'running', metrics:{ tasks:14, queue:2, latency:41 }, config:{ mode:'auto' } },
+              A3:{ status:'running', metrics:{ tasks:26, queue:7, latency:68 }, next:'Rework drought rota' },
+              A4:{ status:'running', metrics:{ tasks:19, queue:4, latency:47 } },
+              A5:{ status:'running', metrics:{ tasks:16, queue:3, latency:60 }, config:{ mode:'auto', alerts:true } },
+              A6:{ status:'running', metrics:{ tasks:24, queue:6, latency:58 }, config:{ priority:5 } }
+            }
+          },
+          {
+            id:'surge',
+            label:'Storm Surge',
+            subtitle:'Flood defence',
+            title:'Storm Surge Ops',
+            description:'Heavy rainfall drives surges; system clamps pressure while diversion gates open.',
+            badges:['High inflow','OT/IT sync','AI override armed'],
+            days: 21,
+            flow:{ base: 980, noise:0.26, trend:0.08, pulse:0.04, wave:1.5, round:true, min:720, max:1240 },
+            pressure:{ base: 4.6, noise:0.07, trend:0.04, pulse:0.02, wave:1.8, round:false, min:4.0, max:5.4 },
+            flowNote:'Precipitation surge with proactive spillway modulation.',
+            pressureNote:'Dynamic pumping lifts pressure to counter floodgates.',
+            reports:{
+              summary:'Storm surge analytics emphasise capacity buffers and emergency routing.',
+              bar:{ labels:['Central','North','Riverside','East','West'], data:[21480,17230,15860,14820,11210] },
+              donut:{ labels:['Leaks','Diversions','Metering','Relief'], data:[42,28,16,14] }
+            },
+            kpis:{
+              savings:{ value:'18.9%', meta:'Emergency spend: €12,640' },
+              sensors:{ value:'188 / 200', meta:'Uptime 99.8%' },
+              flow:{ value:'1,012 L/min', meta:'Peak: 1,540' },
+              pressure:{ value:'4.6 bar', meta:'Pump eff.: 91%' }
+            },
+            agents:{
+              A1:{ status:'running', metrics:{ tasks:22, queue:5, latency:44 }, trace:['[07:24] Leak Detection Agent: wavelet sweep matched 0.81 signature','[07:02] Leak Detection Agent: auto-routed crew to Sector N5'] },
+              A2:{ status:'running', metrics:{ tasks:19, queue:4, latency:33 }, next:'FFT surge-lift validation' },
+              A3:{ status:'running', metrics:{ tasks:32, queue:8, latency:71 }, config:{ priority:4 }, next:'Sync crews with flood desk' },
+              A4:{ status:'running', metrics:{ tasks:23, queue:5, latency:46 } },
+              A5:{ status:'running', metrics:{ tasks:21, queue:4, latency:58 }, config:{ alerts:true } },
+              A6:{ status:'running', metrics:{ tasks:28, queue:7, latency:54 }, next:'Optimize bypass pumping cadence' }
+            }
+          }
+        ],
+
+        // theme
+        toggleDark(){ const r = document.documentElement; r.classList.toggle('dark'); this._redrawCharts(); },
+        setDark(){ document.documentElement.classList.add('dark'); this._redrawCharts(); },
+        setLight(){ document.documentElement.classList.remove('dark'); this._redrawCharts(); },
+
+        // actions
+        randomize(opts={}){
+          this._renderCharts();
+          this._renderSparks();
+          this._queueWaterRefresh();
+          if(opts.pulse !== false) this._pulseScenarioPanel();
+        },
+        applyScenario(id, opts={}){
+          const scenario = this._getScenario(id);
+          if(!scenario) return;
+          this.scenario = scenario.id;
+          this.scenarioConfig = scenario;
+          this.days = scenario.days ?? this.days;
+          const wasAuto = this.autoPlaying;
+          this.kpis = this.kpiDefs.map((def)=>{
+            const next = scenario.kpis?.[def.id] || {};
+            return { ...def, value: next.value ?? def.value, meta: next.meta ?? def.meta };
+          });
+          if(opts.animate !== false) this._animateKpis();
+          this._captureAgentDefaults();
+          this._resetAgents();
+          if(scenario.agents) this._applyAgentScenario(scenario.agents);
+          if(opts.skipCharts){
+            if(wasAuto) this._startAutoPlay();
+            return;
+          }
+          this.randomize({ pulse: opts.pulse !== false });
+          if(wasAuto) this._startAutoPlay();
+        },
+        cycleScenario(step=1){
+          if(!this.scenarios.length) return;
+          const currentIndex = this.scenarios.findIndex((s)=>s.id===this.scenario);
+          const len = this.scenarios.length;
+          const offset = Math.trunc(Number(step || 1));
+          const baseIndex = currentIndex < 0 ? 0 : currentIndex;
+          const idx = (baseIndex + (offset % len) + len) % len;
+          const next = this.scenarios[idx];
+          if(next) this.applyScenario(next.id);
+        },
+        setDays(val){
+          const parsed = parseInt(val, 10);
+          if(Number.isNaN(parsed)) return;
+          const clamped = Math.max(7, Math.min(180, parsed));
+          this.days = clamped;
+          this._renderCharts();
+          this._renderSparks();
+          this._queueWaterRefresh();
+        },
+        toggleAutoPlay(){ this.autoPlaying ? this._stopAutoPlay() : this._startAutoPlay(); },
+        _startAutoPlay(){
+          this._stopAutoPlay();
+          this.autoPlaying = true;
+          const interval = this.scenarioConfig?.autoInterval ?? 4800;
+          this._autoTimer = setInterval(()=>{ this.randomize({ pulse:false }); }, interval);
+          this._flashAutoButton();
+        },
+        _stopAutoPlay(){
+          if(this._autoTimer){ clearInterval(this._autoTimer); this._autoTimer = null; }
+          this.autoPlaying = false;
+        },
+        _flashAutoButton(){
+          const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if(prefersReduced || !window.gsap) return;
+          this.$nextTick(()=>{
+            const btn = this.$el.querySelector('[data-auto-btn]');
+            if(btn){
+              gsap.fromTo(btn, { boxShadow:'0 0 0 rgba(16,185,129,0)' }, { boxShadow:'0 0 32px rgba(16,185,129,0.35)', duration:0.5, ease:'power2.out', yoyo:true, repeat:1 });
+            }
+          });
+        },
+        toggleAgent(a){ a.status = a.status==='running' ? 'idle' : 'running'; },
+        runAgentNow(a){
+          a.metrics.tasks += 1; if(a.metrics.queue>0) a.metrics.queue -= 1;
+          const ts = new Date().toLocaleTimeString();
+          const action = a.name+': executed task (prio '+a.config.priority+') in '+a.config.zone;
+          a.trace.unshift(`[${ts}] ${action}`);
+          a.trace = a.trace.slice(0,6);
+          a.next = a.config.mode==='auto' ? 'Scan '+a.config.zone+' for anomalies' : 'Await manual approval';
+        },
+        setAgentMode(a, mode){ a.config.mode = mode; a.next = mode==='auto' ? 'Auto-evaluate tasks' : 'Manual gating active'; },
+        setAgentPriority(a, p){ a.config.priority = parseInt(p,10); },
+        setAgentZone(a, z){ a.config.zone = z; },
+        _captureAgentDefaults(){ if(!this.agentDefaults.length) this.agentDefaults = JSON.parse(JSON.stringify(this.agents)); },
+        _resetAgents(){ if(this.agentDefaults.length) this.agents = this.agentDefaults.map((a)=>JSON.parse(JSON.stringify(a))); },
+        _applyAgentScenario(overrides){
+          if(!overrides) return;
+          this.agents = this.agents.map((agent)=>{
+            const override = overrides[agent.id];
+            if(!override) return agent;
+            if(override.status) agent.status = override.status;
+            if(override.next) agent.next = override.next;
+            if(override.config) agent.config = { ...agent.config, ...override.config };
+            if(override.metrics) agent.metrics = { ...agent.metrics, ...override.metrics };
+            if(Array.isArray(override.trace)) agent.trace = override.trace.slice(0,6);
+            return agent;
+          });
+        },
+        _animateKpis(){
+          const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if(prefersReduced || !window.gsap) return;
+          this.$nextTick(()=>{
+            this.kpis.forEach((k)=>{
+              const el = this.$el.querySelector(`[data-kpi="${k.id}"]`);
+              if(el){
+                gsap.fromTo(el, { scale:0.96, opacity:0.9 }, { scale:1, opacity:1, duration:0.45, ease:'power2.out' });
+              }
+            });
+          });
+        },
+        _pulseScenarioPanel(){
+          const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if(prefersReduced || !window.gsap) return;
+          this.$nextTick(()=>{
+            const panel = this.$el.querySelector('[data-scenario-panel]');
+            if(panel){
+              gsap.fromTo(panel, { scale:0.985 }, { scale:1, duration:0.35, ease:'power2.out' });
+            }
+          });
+        },
+        _queueWaterRefresh(){
+          if(this._waterFrame) cancelAnimationFrame(this._waterFrame);
+          this._waterFrame = requestAnimationFrame(()=>{
+            this._spawnLineWater('chartFlow');
+            this._spawnLineWater('chartPressure');
+            this._spawnBarWater('chartBar');
+            this._spawnWaterDonut2D('chartDonut');
+            this._waterFrame = 0;
+          });
+        },
+        _getScenario(id){ return this.scenarios.find((s)=>s.id===id) || this.scenarios[0]; },
+
+        // scroll helper (Lenis handles smoothness)
+        scrollToId(id){
+          const el = document.getElementById(id);
+          if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+        },
+
+        // init
+        init(){
+          if(window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+
+          // Respect OS preference
+          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if(prefersDark) document.documentElement.classList.add('dark');
+
+          // Init Lenis (smooth scroll)
+          const lenis = new Lenis({ lerp: 0.08 });
+          function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
+          requestAnimationFrame(raf);
+
+          // GSAP registrations
+          if(window.gsap && window.ScrollTrigger) {
+            gsap.registerPlugin(ScrollTrigger);
+            gsap.utils.toArray('.reveal').forEach((el)=>{
+              gsap.from(el, {
+                opacity:0, y:24, duration:0.8, ease:'power3.out',
+                scrollTrigger: { trigger: el, start: 'top 80%' }
+              });
+            });
+            // hero parallax
+            const hero = document.querySelector('#hero .will-change-transform');
+            if(hero){
+              gsap.to(hero, {
+                y: -30, ease:'none',
+                scrollTrigger: { trigger:'#hero', start:'top top', end:'bottom top', scrub: true }
+              });
+            }
+          }
+
+          // Lottie - subtle looping lines
+          if(window.lottie){
+            lottie.loadAnimation({
+              container: document.getElementById('hero-lottie'),
+              renderer: 'svg',
+              loop: true,
+              autoplay: true,
+              path: 'https://assets10.lottiefiles.com/packages/lf20_cg3r9pny.json'
+            });
+          }
+
+          // Three.js hero
+          this._initThree();
+
+          // Extra motion (progressive enhancement)
+          this._initCursorGlow();
+          this._initMagnetic();
+          this._initTilt();
+
+          // Seed scenario-driven state before rendering visuals
+          this.applyScenario(this.scenario, { skipCharts:true, animate:false, pulse:false });
+
+          // Float the hero gradient blobs (via CSS classes)
+          const blobs = document.querySelectorAll('#hero .pointer-events-none > div');
+          blobs.forEach((b, i) => {
+            b.classList.add(i===0 ? 'float-med' : i===1 ? 'float-slow' : 'float-fast');
+          });
+
+          // Header glow on scroll (non-blocking)
+          if(window.gsap && window.ScrollTrigger){
+            gsap.to('header', {
+              boxShadow: '0 6px 30px rgba(16,185,129,0.12)',
+              scrollTrigger: { trigger: 'main', start: 'top top', end: '+=200', scrub: true }
+            });
+          }
+
+          // Charts
+          this._renderCharts();
+          this._renderSparks();
+          // Prepare 2D water layers (Canvas) and show initial profile
+          this._initLineWater('chartFlow');
+          this._initLineWater('chartPressure');
+          this._initBarWater('chartBar');
+          this._initWaterDonut2D('chartDonut');
+          setTimeout(()=>{ this._spawnLineWater('chartFlow'); this._spawnLineWater('chartPressure'); }, 300);
+          setTimeout(()=>{ this._spawnBarWater('chartBar'); this._spawnWaterDonut2D('chartDonut'); }, 600);
+          setTimeout(()=>this._pulseScenarioPanel(), 900);
+
+          document.addEventListener('visibilitychange', ()=>{ if(document.hidden) this._stopAutoPlay(); });
+          window.addEventListener('beforeunload', ()=>this._stopAutoPlay());
+        },
+
+        // Three.js
+        _three: { scene:null, camera:null, renderer:null, mesh:null, rafId:0 },
+        _initThree(){
+          const canvas = document.getElementById('heroThree');
+          const W = canvas.clientWidth, H = canvas.clientHeight;
+          const scene = new THREE.Scene();
+          scene.fog = new THREE.FogExp2(0x0b1020, 0.012);
+
+          const camera = new THREE.PerspectiveCamera(45, W/H, 0.1, 100);
+          camera.position.set(0, 0.6, 3);
+
+          const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          renderer.setSize(W, H);
+
+          const glowMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, emissive: 0x22c55e, emissiveIntensity: 0.9, metalness: 0.3, roughness: 0.2 });
+          const geo = new THREE.IcosahedronGeometry(1, 2);
+          const mesh = new THREE.Mesh(geo, glowMat);
+          scene.add(mesh);
+
+          const light = new THREE.PointLight(0x22c55e, 1.2, 10);
+          light.position.set(2, 2, 2);
+          scene.add(light);
+
+          const rim = new THREE.DirectionalLight(0x8b5cf6, 0.8);
+          rim.position.set(-2, 1, -1);
+          scene.add(rim);
+
+          const animate = () => {
+            mesh.rotation.x += 0.004;
+            mesh.rotation.y += 0.006;
+            renderer.render(scene, camera);
+            this._three.rafId = requestAnimationFrame(animate);
+          };
+          animate();
+
+          const onResize = () => {
+            const w = canvas.clientWidth, h = canvas.clientHeight;
+            renderer.setSize(w, h);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+          };
+          window.addEventListener('resize', onResize);
+
+          this._three = { scene, camera, renderer, mesh, rafId: this._three.rafId };
+
+          // Mouse parallax for camera (very subtle)
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if(!prefersReduced){
+            const lerp = (a,b,t)=>a+(b-a)*t;
+            let tx = 0, ty = 0;
+            window.addEventListener('pointermove', (e)=>{
+              const x = (e.clientX / window.innerWidth) * 2 - 1;
+              const y = (e.clientY / window.innerHeight) * 2 - 1;
+              tx = x * 0.15; ty = -y * 0.1;
+            });
+            const parallax = ()=>{
+              camera.position.x = lerp(camera.position.x, tx, 0.05);
+              camera.position.y = lerp(camera.position.y, ty, 0.05);
+              this._three.rafId = requestAnimationFrame(parallax);
+            };
+            parallax();
+          }
+        },
+
+        // Cursor glow
+        _initCursorGlow(){
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if(prefersReduced || !window.gsap) return;
+          if(document.querySelector('.cursor-glow')) return;
+          const glow = document.createElement('div');
+          glow.className = 'cursor-glow';
+          document.body.appendChild(glow);
+          const qx = gsap.quickTo(glow, 'x', { duration: 0.25, ease:'power3.out' });
+          const qy = gsap.quickTo(glow, 'y', { duration: 0.25, ease:'power3.out' });
+          const qs = gsap.quickTo(glow, 'scale', { duration: 0.3, ease:'power3.out' });
+          window.addEventListener('pointermove', (e)=>{ qx(e.clientX); qy(e.clientY); });
+          window.addEventListener('mousedown', ()=>qs(1.2));
+          window.addEventListener('mouseup', ()=>qs(0.9));
+        },
+
+        // Magnetic hover
+        _initMagnetic(){
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if(prefersReduced || !window.gsap) return;
+          const targets = [
+            ...document.querySelectorAll('header a, header button, #hero a, footer button')
+          ];
+          targets.forEach((el)=>{
+            el.classList.add('magnetic');
+            const strength = 0.25;
+            let hover = false;
+            const to = { x:0, y:0 };
+            const reset = () => gsap.to(el, { x:0, y:0, duration:0.4, ease:'power3.out' });
+            el.addEventListener('pointerenter', ()=>{ hover=true; });
+            el.addEventListener('pointerleave', ()=>{ hover=false; reset(); });
+            el.addEventListener('pointermove', (e)=>{
+              if(!hover) return;
+              const r = el.getBoundingClientRect();
+              const dx = (e.clientX - (r.left + r.width/2));
+              const dy = (e.clientY - (r.top + r.height/2));
+              to.x = dx * strength * 0.1; to.y = dy * strength * 0.1;
+              gsap.to(el, { x: to.x, y: to.y, duration: 0.2, ease:'power2.out' });
+            });
+          });
+        },
+
+        // VanillaTilt on cards
+        _initTilt(){
+          if(!window.VanillaTilt) return;
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if(prefersReduced) return;
+          const nodes = [
+            ...document.querySelectorAll('#dashboard article.glass'),
+            ...document.querySelectorAll('#agents article.glass')
+          ];
+          if(nodes.length){
+            VanillaTilt.init(nodes, {
+              max: 8,
+              speed: 400,
+              glare: true,
+              'max-glare': 0.18,
+              gyroscope: true
+            });
+          }
+        },
+
+        // Charts helpers
+        _cTheme(){
+          const isDark = document.documentElement.classList.contains('dark');
+          return {
+            grid: isDark ? 'rgba(100,116,139,.25)' : 'rgba(148,163,184,.18)',
+            tick: isDark ? '#cbd5e1' : '#475569',
+            alpha: (hex, a) => {
+              // limited helper for rgba from hex
+              const c = hex.replace('#','');
+              const r = parseInt(c.substring(0,2),16);
+              const g = parseInt(c.substring(2,4),16);
+              const b = parseInt(c.substring(4,6),16);
+              return `rgba(${r},${g},${b},${a})`;
+            }
+          }
+        },
+        _series(n, base, noise=0.2, trend=0, pulse=0, opts={}){
+          const wave = opts.wave ?? 1.3;
+          const harmonicFreq = opts.harmonic ?? 3.2;
+          const round = opts.round ?? true;
+          const min = opts.min ?? 0;
+          const max = opts.max ?? Infinity;
+          return Array.from({length:n}, (_,i)=>{
+            const ratio = n <= 1 ? 0 : i/(n-1);
+            const primary = Math.sin(ratio * Math.PI * 2 * wave) * 0.18;
+            const harmonic = pulse ? Math.sin(ratio * Math.PI * 2 * harmonicFreq) * pulse : 0;
+            const drift = trend * (ratio - 0.5);
+            const jitter = (Math.random() - 0.5) * noise;
+            let value = base + base * (primary + harmonic + drift) + base * jitter;
+            value = Math.max(min, Math.min(max, value));
+            return round ? Math.round(value) : Number(value.toFixed(3));
+          });
+        },
+        _seriesFromConfig(n, config={}, defaults={}){
+          return this._series(
+            n,
+            config.base ?? defaults.base ?? 100,
+            config.noise ?? defaults.noise ?? 0.2,
+            config.trend ?? defaults.trend ?? 0,
+            config.pulse ?? defaults.pulse ?? 0,
+            {
+              wave: config.wave ?? defaults.wave ?? 1.3,
+              harmonic: config.harmonic ?? defaults.harmonic ?? 3.2,
+              round: config.round ?? defaults.round ?? true,
+              min: config.min ?? defaults.min ?? 0,
+              max: config.max ?? defaults.max ?? Infinity
+            }
+          );
+        },
+        _renderCharts(){
+          if(!window.Chart) return;
+          const theme = this._cTheme();
+          const len = Math.max(16, Math.min(240, this.days*2));
+          const scenario = this.scenarioConfig || this._getScenario(this.scenario);
+
+          // Flow
+          const flowConf = scenario?.flow ?? {};
+          const flow = this._seriesFromConfig(
+            len,
+            flowConf,
+            { base:820, noise:0.2, trend:0.02, pulse:0.02, wave:1.35, round:true, min:0 }
+          );
+          this.charts.flow && this.charts.flow.destroy();
+          this.charts.flow = new Chart(document.getElementById('chartFlow'), {
+            type:'line',
+            data:{ labels: flow.map((_,i)=>i), datasets:[{ data: flow, borderColor:'#3b82f6', backgroundColor: theme.alpha('#3b82f6', .12), fill:true, tension:.35, pointRadius:0, borderWidth:2 }] },
+            options:{ responsive:true, maintainAspectRatio:false,
+              plugins:{
+                legend:{display:false},
+                tooltip:{ intersect:false, mode:'index', callbacks:{ label:(ctx)=>`${Math.round(ctx.parsed.y)} L/min` } }
+              },
+              scales:{
+                x:{ display:false },
+                y:{ grid:{ color:theme.grid }, ticks:{ color: theme.tick, callback:(value)=>`${Math.round(value)} L/min` } }
+              }
+            }
+          });
+          const fmin = Math.min(...flow), fmax = Math.max(...flow);
+          this._last.flow = flow.map((v)=> (v - fmin) / Math.max(1e-6, (fmax - fmin)));
+
+          // Pressure
+          const pressureConf = scenario?.pressure ?? {};
+          const press = this._seriesFromConfig(
+            len,
+            pressureConf,
+            { base:4.2, noise:0.05, trend:0, pulse:0.01, wave:1.5, round:false, min:3.0, max:5.2 }
+          );
+          this.charts.pressure && this.charts.pressure.destroy();
+          this.charts.pressure = new Chart(document.getElementById('chartPressure'), {
+            type:'line',
+            data:{ labels: press.map((_,i)=>i), datasets:[{ data: press, borderColor:'#10b981', backgroundColor: theme.alpha('#10b981', .12), fill:true, tension:.35, pointRadius:0, borderWidth:2 }] },
+            options:{ responsive:true, maintainAspectRatio:false,
+              plugins:{
+                legend:{display:false},
+                tooltip:{ intersect:false, mode:'index', callbacks:{ label:(ctx)=>`${ctx.parsed.y.toFixed(2)} bar` } }
+              },
+              scales:{
+                x:{ display:false },
+                y:{ grid:{ color: theme.grid }, ticks:{ color: theme.tick, callback:(value)=>`${Number(value).toFixed(1)} bar` } }
+              }
+            }
+          });
+          const pmin = Math.min(...press), pmax = Math.max(...press);
+          this._last.pressure = press.map((v)=> (v - pmin) / Math.max(1e-6, (pmax - pmin)));
+
+          // Reports bar
+          const reports = scenario?.reports ?? {};
+          const barLabels = reports.bar?.labels ?? ['Central','North','Riverside','East','West'];
+          const barValues = reports.bar?.data ?? [18240,14110,12190,11230,8240];
+          this.charts.bar && this.charts.bar.destroy();
+          this.charts.bar = new Chart(document.getElementById('chartBar'), {
+            type:'bar',
+            data:{ labels: barLabels, datasets:[{ label:'m³', data: barValues, backgroundColor:['#bfdbfe','#93c5fd','#60a5fa','#3b82f6','#2563eb'] }] },
+            options:{
+              responsive:true,
+              maintainAspectRatio:false,
+              plugins:{
+                legend:{display:false},
+                tooltip:{ callbacks:{ label:(ctx)=>`${ctx.formattedValue} m³` } }
+              },
+              scales:{
+                x:{ ticks:{ color: theme.tick }, grid:{ display:false } },
+                y:{ ticks:{ color: theme.tick }, grid:{ color: theme.grid } }
+              }
+            }
+          });
+
+          // Reports donut
+          this.charts.donut && this.charts.donut.destroy();
+          const donutLabels = reports.donut?.labels ?? ['Leaks','Theft','Metering','Other'];
+          const donutData = reports.donut?.data ?? [54,18,20,8];
+          this.charts.donut = new Chart(document.getElementById('chartDonut'), {
+            type:'doughnut',
+            data:{ labels: donutLabels, datasets:[{ data: donutData, backgroundColor:['#dbeafe','#bfdbfe','#93c5fd','#60a5fa'], borderWidth:0 }] },
+            options:{ responsive:true, maintainAspectRatio:false, cutout:'60%', plugins:{ legend:{ position:'bottom', labels:{ color: theme.tick } } } }
+          });
+          const donutCount = donutData.length;
+          if(!this.chartFX.donut || this.chartFX.donut.offsets.length !== donutCount){
+            this.chartFX.donut = { offsets: new Array(donutCount).fill(0) };
+          }
+        },
+        _renderSparks(){
+          if(!window.Chart) return;
+          const scenario = this.scenarioConfig || this._getScenario(this.scenario);
+          const sparkConfig = scenario?.sparks ?? {};
+          const ids = this.kpis.map((k)=>`spark_${k.id}`);
+          const colors = { savings:'#10b981', sensors:'#3b82f6', flow:'#8b5cf6', pressure:'#f59e0b' };
+          ids.forEach((id)=>{
+            const el = document.getElementById(id);
+            if(!el) return;
+            if(this.sparks[id]) this.sparks[id].destroy();
+            const key = id.replace('spark_','');
+            const defaults = key==='savings'
+              ? { base:28, noise:0.18, trend:0.02, pulse:0.04, round:false, wave:1.1 }
+              : key==='sensors'
+              ? { base:182, noise:0.05, trend:0.01, pulse:0.02, round:true, wave:1.2 }
+              : key==='flow'
+              ? {
+                  base: scenario?.flow?.base ?? 820,
+                  noise: (scenario?.flow?.noise ?? 0.2) * 0.6,
+                  trend: (scenario?.flow?.trend ?? 0) * 0.8,
+                  pulse: (scenario?.flow?.pulse ?? 0.02) * 1.3,
+                  round: true,
+                  wave: 1.35,
+                }
+              : {
+                  base: scenario?.pressure?.base ?? 4.2,
+                  noise: (scenario?.pressure?.noise ?? 0.05),
+                  trend: (scenario?.pressure?.trend ?? 0),
+                  pulse: (scenario?.pressure?.pulse ?? 0.01) * 1.2,
+                  round: false,
+                  wave: 1.25,
+                };
+            const conf = { ...defaults, ...(sparkConfig[key] ?? {}) };
+            const data = this._series(24, conf.base, conf.noise, conf.trend, conf.pulse, { round: conf.round, wave: conf.wave ?? defaults.wave ?? 1.3 });
+            this.sparks[id] = new Chart(el, {
+              type:'line',
+              data:{ labels: data.map((_,i)=>i), datasets:[{ data, borderColor: colors[key], backgroundColor:'transparent', fill:false, tension:.35, pointRadius:0, borderWidth:2 }] },
+              options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{enabled:false}}, scales:{ x:{display:false}, y:{display:false} } }
+            });
+          });
+        },
+        _redrawCharts(){ this._renderCharts(); this._renderSparks(); }
+        ,_initChartJelly(rebind=false){
+          // Bar chart ripple
+          const barChart = this.charts.bar;
+          if(barChart){
+            const n = barChart.data.datasets[0].data.length;
+            if(!this.chartFX.bar || rebind){
+              const base = barChart.data.datasets[0].data.slice();
+              const fx = { base, h:new Float32Array(n), v:new Float32Array(n), raf:0 };
+              this.chartFX.bar = fx;
+              const loop = ()=>{
+                const dt = 0.016;
+                const spread = 22.0, damping = 6.5, stiffness = 18.0;
+                for(let i=0;i<n;i++){
+                  const left = i>0? fx.h[i-1]:0;
+                  const right = i<n-1? fx.h[i+1]:0;
+                  const lap = (left + right - 2*fx.h[i]);
+                  const acc = lap*spread - fx.h[i]*stiffness;
+                  fx.v[i] += acc * dt;
+                  fx.v[i] *= Math.max(0, 1 - damping*dt);
+                }
+                for(let i=0;i<n;i++) fx.h[i] += fx.v[i]*dt;
+                const amp = 0.22;
+                const arr = barChart.data.datasets[0].data;
+                for(let i=0;i<n;i++) arr[i] = Math.max(0, fx.base[i] * (1 + amp * fx.h[i]));
+                barChart.update('none');
+                fx.raf = requestAnimationFrame(loop);
+              };
+              if(fx.raf) cancelAnimationFrame(fx.raf);
+              fx.raf = requestAnimationFrame(loop);
+              const canvas = barChart.canvas;
+              if(canvas && !canvas._jellyBound){
+                canvas.addEventListener('pointerdown', (e)=>{
+                  const points = barChart.getElementsAtEventForMode(e, 'nearest', { intersect:true }, true);
+                  let idx = points && points[0] ? points[0].index : Math.floor(Math.random()*n);
+                  for(let j=0;j<n;j++){
+                    const falloff = Math.exp(-Math.abs(j-idx)/1.6);
+                    this.chartFX.bar.v[j] += (Math.random()>0.5?1:-1) * 3.0 * falloff;
+                  }
+                });
+                canvas._jellyBound = true;
+              }
+            } else {
+              // refresh base values after re-render
+              this.chartFX.bar.base = barChart.data.datasets[0].data.slice();
+            }
+          }
+          // Donut ripple via offsets
+          const donut = this.charts.donut;
+          if(donut){
+            const m = donut.data.datasets[0].data.length;
+            if(!this.chartFX.donut) this.chartFX.donut = { offsets:new Array(m).fill(0) };
+            const fx2 = this.chartFX.donut;
+            if(!fx2.h){ fx2.h = new Float32Array(m); fx2.v = new Float32Array(m); }
+            if(!fx2.raf){
+              const loop2 = ()=>{
+                const dt = 0.016;
+                const spread = 28.0, damping = 7.2, stiffness = 22.0;
+                for(let i=0;i<m;i++){
+                  const left = i>0? fx2.h[i-1]:fx2.h[m-1];
+                  const right = i<m-1? fx2.h[i+1]:fx2.h[0];
+                  const lap = (left + right - 2*fx2.h[i]);
+                  const acc = lap*spread - fx2.h[i]*stiffness;
+                  fx2.v[i] += acc * dt;
+                  fx2.v[i] *= Math.max(0, 1 - damping*dt);
+                }
+                for(let i=0;i<m;i++) fx2.h[i] += fx2.v[i]*dt;
+                const ampPx = 22;
+                for(let i=0;i<m;i++) fx2.offsets[i] = ampPx * fx2.h[i];
+                donut.update('none');
+                fx2.raf = requestAnimationFrame(loop2);
+              };
+              fx2.raf = requestAnimationFrame(loop2);
+              const canvas2 = donut.canvas;
+              if(canvas2 && !canvas2._jellyBound){
+                canvas2.addEventListener('pointerdown', (e)=>{
+                  const points = donut.getElementsAtEventForMode(e, 'nearest', { intersect:true }, true);
+                  const idx = points && points[0] ? points[0].index : Math.floor(Math.random()*m);
+                  for(let j=0;j<m;j++){
+                    const cycDist = Math.min(Math.abs(j-idx), Math.abs(j-idx+m), Math.abs(j-idx-m));
+                    const falloff = Math.exp(-cycDist/1.3);
+                    fx2.v[j] += (Math.random()>0.4?1:-1) * 3.6 * falloff;
+                  }
+                });
+                canvas2._jellyBound = true;
+              }
+            }
+          }
+        }
+        ,_initJelly(){
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const cards = document.querySelectorAll('#reports article[data-jelly="true"]');
+          cards.forEach((card)=>{
+            const layers = card.querySelector('.jelly-layers');
+            const setVars = (e)=>{
+              const r = card.getBoundingClientRect();
+              const x = ((e.clientX || (r.left+r.width/2)) - r.left) / r.width * 100;
+              const y = ((e.clientY || (r.top+r.height/2)) - r.top) / r.height * 100;
+              layers && (layers.style.setProperty('--mx', x+'%'), layers.style.setProperty('--my', y+'%'));
+            };
+            setVars({clientX: card.getBoundingClientRect().left + card.clientWidth*0.6, clientY: card.getBoundingClientRect().top + card.clientHeight*0.3});
+            card.addEventListener('pointermove', setVars);
+            if(!prefersReduced && window.gsap){
+              card.style.transformOrigin = '50% 50%';
+              const wobble = ()=>{
+                gsap.to(card, { duration: 1.8, ease:'sine.inOut', scaleX: 1.015, scaleY: 0.99, yoyo: true, repeat: 1, clearProps:'transform' });
+              };
+              // idle wobble every few seconds
+              setInterval(wobble, 5000 + Math.random()*2000);
+              // micro-jelly on hover
+              card.addEventListener('pointerenter', ()=> gsap.to(card, { duration: 0.5, ease:'elastic.out(1, 0.6)', scale: 1.015 }));
+              card.addEventListener('pointerleave', ()=> gsap.to(card, { duration: 0.6, ease:'elastic.out(1, 0.6)', scale: 1.0 }));
+            }
+          });
+        }
+
+        // Water 2D (Canvas) fallback/alternative — sandbox-like ripples matching data
+        ,_initWater2D(id){
+          const chart = document.getElementById(id);
+          if(!chart) return;
+          const wrap = chart.parentElement;
+          if(this.water2d[id]) return;
+          const canvas = document.createElement('canvas');
+          canvas.className = 'water2d-canvas-top';
+          wrap.prepend(canvas);
+          const ctx = canvas.getContext('2d');
+          const size = ()=>{ canvas.width = wrap.clientWidth; canvas.height = wrap.clientHeight; };
+          size(); window.addEventListener('resize', size);
+          const fx = { canvas, ctx, N: 160, h: null, v: null, target: null, running: false, t: 0 };
+          fx.h = new Float32Array(fx.N); fx.v = new Float32Array(fx.N); fx.target = new Float32Array(fx.N);
+          this.water2d[id] = fx;
+          const loop = ()=>{
+            if(!fx.running){ requestAnimationFrame(loop); return; }
+            const dt = 0.016; fx.t += dt;
+            const k = 3.2, neighbor = 10.0, damping = 0.18;
+            for(let i=0;i<fx.N;i++){
+              const left = i>0? fx.h[i-1]:fx.h[i];
+              const right = i<fx.N-1? fx.h[i+1]:fx.h[i];
+              const toward = (fx.target[i] - fx.h[i]) * k;
+              const spread = (left - fx.h[i]) + (right - fx.h[i]);
+              fx.v[i] += (toward + spread*neighbor) * dt;
+              fx.v[i] *= (1.0 - damping * dt);
+            }
+            for(let i=0;i<fx.N;i++){ fx.h[i] += fx.v[i] * dt; fx.h[i] = Math.max(0, Math.min(1, fx.h[i])); }
+            // draw
+            const w = canvas.width, h = canvas.height;
+            ctx.clearRect(0,0,w,h);
+            const grd = ctx.createLinearGradient(0,0,0,h);
+            grd.addColorStop(0, 'rgba(10,74,166,0.88)');
+            grd.addColorStop(1, 'rgba(6,34,96,0.95)');
+            ctx.fillStyle = grd;
+            ctx.globalAlpha = 0.75;
+            ctx.beginPath();
+            ctx.moveTo(0,h);
+            for(let i=0;i<fx.N;i++){
+              const x = i/(fx.N-1) * w;
+              const base = fx.h[i];
+              const wave = Math.sin((i*0.18) + fx.t*2.0) * 0.015 + Math.sin((i*0.07) - fx.t*1.3)*0.01;
+              const y = h * (1 - Math.max(0, Math.min(1, base + wave)));
+              ctx.lineTo(x, y);
+            }
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fill();
+            // foam crest
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+            ctx.beginPath();
+            for(let i=0;i<fx.N;i++){
+              const x = i/(fx.N-1) * w;
+              const base = fx.h[i];
+              const wave = Math.sin((i*0.18) + fx.t*2.0) * 0.015 + Math.sin((i*0.07) - fx.t*1.3)*0.01;
+              const y = h * (1 - Math.max(0, Math.min(1, base + wave)));
+              if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+            }
+            ctx.stroke();
+            ctx.globalAlpha = 1.0;
+            requestAnimationFrame(loop);
+          };
+          fx.running = true; requestAnimationFrame(loop);
+        }
+        ,_spawnWater2D(id){
+          const fx = this.water2d[id]; if(!fx){ this._initWater2D(id); return setTimeout(()=>this._spawnWater2D(id), 30); }
+          let chart = null;
+          if(id==='chartFlow') chart = this.charts.flow;
+          else if(id==='chartPressure') chart = this.charts.pressure;
+          else if(id==='chartBar') chart = this.charts.bar;
+          if(!chart) return;
+          const data = chart.data.datasets[0].data;
+          const dmin = Math.min(...data), dmax = Math.max(...data);
+          for(let i=0;i<fx.N;i++){
+            const t = i/(fx.N-1); const idx = t*(data.length-1);
+            const i0 = Math.floor(idx), i1 = Math.min(data.length-1, i0+1);
+            const frac = idx - i0;
+            const v = data[i0]*(1-frac) + data[i1]*frac;
+            fx.target[i] = (v - dmin) / Math.max(1e-6, (dmax - dmin));
+          }
+          for(let i=0;i<fx.N;i++){ fx.h[i]=0; fx.v[i]=(Math.random()-0.5)*0.6; }
+          for(let s=0;s<10;s++){ const j = Math.floor((0.1 + 0.8*Math.random())*fx.N); fx.v[j] += 2.0*(Math.random()*2-1); }
+          fx.running = true;
+        }
+
+        // Donut water (Canvas 2D) inside ring, colored by segment blues
+        ,_initWaterDonut2D(id){
+          const chart = document.getElementById(id);
+          if(!chart) return;
+          const wrap = chart.parentElement;
+          if(this.water2d[id]) return;
+          const canvas = document.createElement('canvas');
+          canvas.className = 'water2d-canvas-top';
+          wrap.appendChild(canvas);
+          const ctx = canvas.getContext('2d');
+          const size = ()=>{ canvas.width = wrap.clientWidth; canvas.height = wrap.clientHeight; };
+          size(); window.addEventListener('resize', size);
+          const fx = { canvas, ctx, N: 240, h:new Float32Array(240), v:new Float32Array(240), target:new Float32Array(240), running:false, t:0 };
+          this.water2d[id] = fx;
+          const loop = ()=>{
+            if(!fx.running){ requestAnimationFrame(loop); return; }
+            const dt = 0.016; fx.t += dt;
+            const spread = 14.0, damping = 5.5, stiffness = 10.0;
+            for(let i=0;i<fx.N;i++){
+              const left = fx.h[(i-1+fx.N)%fx.N];
+              const right = fx.h[(i+1)%fx.N];
+              const lap = (left + right - 2*fx.h[i]);
+              const toward = (fx.target[i] - fx.h[i]) * stiffness;
+              fx.v[i] += (lap*spread + toward) * dt;
+              fx.v[i] *= Math.max(0, 1 - damping*dt);
+            }
+            for(let i=0;i<fx.N;i++) fx.h[i] += fx.v[i]*dt;
+            // draw ring water clipped per segment
+            const w = canvas.width, h = canvas.height;
+            ctx.clearRect(0,0,w,h);
+            const donutChart = this.charts.donut;
+            if(!donutChart) { requestAnimationFrame(loop); return; }
+            const data = donutChart.data.datasets[0].data;
+            const colors = donutChart.data.datasets[0].backgroundColor;
+            const total = data.reduce((a,b)=>a+b,0);
+            const cx = w/2, cy = h/2;
+            const outerR = Math.min(w,h)*0.45;
+            const innerR = outerR*0.6;
+            let startAngle = -Math.PI/2;
+            for(let s=0;s<data.length;s++){
+              const segAngle = (data[s]/total)*Math.PI*2;
+              const endAngle = startAngle + segAngle;
+              // draw filled ring slice with water level varying by angle
+              ctx.fillStyle = colors[s];
+              ctx.beginPath();
+              // outer edge by small steps
+              const steps = Math.max(24, Math.floor(segAngle * 60));
+              for(let j=0;j<=steps;j++){
+                const t = j/steps; const ang = startAngle + t*segAngle;
+                const idx = Math.floor(((ang+Math.PI*2)%(Math.PI*2)) / (Math.PI*2) * (fx.N-1));
+                const lvl = Math.max(0, Math.min(1, fx.h[idx]));
+                const r = innerR + (outerR-innerR) * lvl;
+                const x = cx + r*Math.cos(ang);
+                const y = cy + r*Math.sin(ang);
+                if(j===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+              }
+              // inner edge back
+              for(let j=steps;j>=0;j--){
+                const t = j/steps; const ang = startAngle + t*segAngle;
+                const x2 = cx + innerR*Math.cos(ang);
+                const y2 = cy + innerR*Math.sin(ang);
+                ctx.lineTo(x2,y2);
+              }
+              ctx.closePath();
+              ctx.fill();
+              startAngle = endAngle;
+            }
+            requestAnimationFrame(loop);
+          };
+          fx.running = true; requestAnimationFrame(loop);
+        }
+        ,_spawnWaterDonut2D(id){
+          const fx = this.water2d[id]; if(!fx){ this._initWaterDonut2D(id); return setTimeout(()=>this._spawnWaterDonut2D(id), 30); }
+          // target: mostly full ring thickness
+          for(let i=0;i<fx.N;i++) fx.target[i] = 0.9;
+          // initialize with small random
+          for(let i=0;i<fx.N;i++){ fx.h[i]=0.0; fx.v[i]=(Math.random()-0.5)*0.8; }
+          // multiple splashes
+          for(let s=0;s<12;s++){ const j = Math.floor(Math.random()*fx.N); fx.v[j] += (Math.random()>0.5?1:-1)*2.2; }
+          fx.running = true;
+        }
+
+        // Line water specialized (uses dataset min/max to rise under curve)
+        ,_initLineWater(id){
+          const canvasHost = document.getElementById(id);
+          if(!canvasHost) return;
+          const wrap = canvasHost.parentElement;
+          if(this.water2d[id]) return;
+          const canvas = document.createElement('canvas');
+          canvas.className = 'water2d-canvas-top';
+          wrap.prepend(canvas);
+          const ctx = canvas.getContext('2d');
+          const resize = ()=>{
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.floor(wrap.clientWidth * dpr);
+            canvas.height = Math.floor(wrap.clientHeight * dpr);
+            canvas.style.width = wrap.clientWidth+'px';
+            canvas.style.height = wrap.clientHeight+'px';
+            ctx.setTransform(dpr,0,0,dpr,0,0);
+          };
+          resize(); window.addEventListener('resize', resize);
+          const N = 220; const fx = { canvas, ctx, N, h:new Float32Array(N), v:new Float32Array(N), target:new Float32Array(N), t:0, running:false };
+          this.water2d[id] = fx;
+          const loop = ()=>{
+            if(!fx.running){ requestAnimationFrame(loop); return; }
+            const dt = 0.016; fx.t += dt;
+            const stiffness = 10.0, spread = 22.0, damping = 4.2;
+            for(let i=0;i<N;i++){
+              const left = i>0? fx.h[i-1]:fx.h[i];
+              const right = i<N-1? fx.h[i+1]:fx.h[i];
+              const toward = (fx.target[i] - fx.h[i]) * stiffness;
+              const lap = (left + right - 2*fx.h[i]);
+              fx.v[i] += (toward + lap*spread) * dt;
+              fx.v[i] *= Math.max(0, 1 - damping*dt);
+            }
+            for(let i=0;i<N;i++) fx.h[i] += fx.v[i]*dt;
+            // draw fill
+            const w = canvas.width / (Math.min(window.devicePixelRatio||1,2));
+            const h = canvas.height / (Math.min(window.devicePixelRatio||1,2));
+            ctx.clearRect(0,0,w,h);
+            const grd = ctx.createLinearGradient(0,0,0,h);
+            grd.addColorStop(0,'rgba(20,90,180,0.9)'); grd.addColorStop(1,'rgba(8,40,120,0.95)');
+            ctx.fillStyle = grd; ctx.beginPath(); ctx.moveTo(0,h);
+            for(let i=0;i<N;i++){
+              const x = i/(N-1) * w;
+              const wave = Math.sin((i*0.2)+fx.t*1.8)*0.01 + Math.sin((i*0.07)-fx.t*1.1)*0.008;
+              const y = h * (1 - Math.max(0, Math.min(1, fx.h[i] + wave)));
+              ctx.lineTo(x,y);
+            }
+            ctx.lineTo(w,h); ctx.closePath(); ctx.fill();
+            // crest
+            ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=2; ctx.beginPath();
+            for(let i=0;i<N;i++){
+              const x = i/(N-1) * w; const wave = Math.sin((i*0.2)+fx.t*1.8)*0.01 + Math.sin((i*0.07)-fx.t*1.1)*0.008; const y = h*(1 - Math.max(0,Math.min(1, fx.h[i]+wave)));
+              if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+            }
+            ctx.stroke();
+            requestAnimationFrame(loop);
+          };
+          fx.running = true; requestAnimationFrame(loop);
+        }
+        ,_spawnLineWater(id){
+          const fx = this.water2d[id]; if(!fx){ this._initLineWater(id); return setTimeout(()=>this._spawnLineWater(id), 30); }
+          const chart = id==='chartFlow'? this.charts.flow : this.charts.pressure;
+          if(!chart) return;
+          const data = chart.data.datasets[0].data;
+          const dmin = Math.min(...data), dmax = Math.max(...data);
+          for(let i=0;i<fx.N;i++){
+            const t = i/(fx.N-1); const idx = t*(data.length-1);
+            const i0 = Math.floor(idx), i1 = Math.min(data.length-1, i0+1);
+            const frac = idx - i0; const v = data[i0]*(1-frac) + data[i1]*frac;
+            fx.target[i] = (v - dmin) / Math.max(1e-6, (dmax-dmin));
+          }
+          for(let i=0;i<fx.N;i++){ fx.h[i]=0; fx.v[i]=(Math.random()-0.5)*0.8; }
+          for(let s=0;s<12;s++){ const j = Math.floor((0.1+0.8*Math.random())*fx.N); fx.v[j] += 2.2*(Math.random()*2-1); }
+          fx.running = true;
+        }
+
+        // Bar water specialized (per-column targets)
+        ,_initBarWater(id){
+          const canvasHost = document.getElementById(id);
+          if(!canvasHost) return;
+          const wrap = canvasHost.parentElement; if(this.water2d[id]) return;
+          const canvas = document.createElement('canvas'); canvas.className='water2d-canvas-top'; wrap.prepend(canvas);
+          const ctx = canvas.getContext('2d');
+          const resize = ()=>{
+            const dpr = Math.min(window.devicePixelRatio||1,2);
+            canvas.width = Math.floor(wrap.clientWidth*dpr); canvas.height=Math.floor(wrap.clientHeight*dpr);
+            canvas.style.width = wrap.clientWidth+'px'; canvas.style.height = wrap.clientHeight+'px'; ctx.setTransform(dpr,0,0,dpr,0,0);
+          };
+          resize(); window.addEventListener('resize', resize);
+          const N = 200; const fx = { canvas, ctx, N, h:new Float32Array(N), v:new Float32Array(N), target:new Float32Array(N), t:0, running:false };
+          this.water2d[id] = fx;
+          const loop = ()=>{
+            if(!fx.running){ requestAnimationFrame(loop); return; }
+            const dt=0.016; fx.t += dt; const stiffness=12.0, spread=18.0, damping=5.0;
+            for(let i=0;i<N;i++){
+              const left = i>0? fx.h[i-1]:fx.h[i]; const right = i<N-1? fx.h[i+1]:fx.h[i];
+              const toward=(fx.target[i]-fx.h[i])*stiffness; const lap=(left+right-2*fx.h[i]);
+              fx.v[i] += (toward + lap*spread)*dt; fx.v[i] *= Math.max(0,1-damping*dt);
+            }
+            for(let i=0;i<N;i++) fx.h[i]+=fx.v[i]*dt;
+            const w = canvas.width/(Math.min(window.devicePixelRatio||1,2)); const h = canvas.height/(Math.min(window.devicePixelRatio||1,2));
+            ctx.clearRect(0,0,w,h); const grd = ctx.createLinearGradient(0,0,0,h); grd.addColorStop(0,'rgba(20,90,180,0.9)'); grd.addColorStop(1,'rgba(8,40,120,0.95)');
+            ctx.fillStyle=grd; ctx.beginPath(); ctx.moveTo(0,h);
+            for(let i=0;i<N;i++){ const x=i/(N-1)*w; const wave=Math.sin((i*0.2)+fx.t*1.9)*0.012+Math.sin((i*0.08)-fx.t*1.2)*0.009; const y=h*(1-Math.max(0,Math.min(1,fx.h[i]+wave))); ctx.lineTo(x,y); }
+            ctx.lineTo(w,h); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=2; ctx.beginPath();
+            for(let i=0;i<N;i++){ const x=i/(N-1)*w; const wave=Math.sin((i*0.2)+fx.t*1.9)*0.012+Math.sin((i*0.08)-fx.t*1.2)*0.009; const y=h*(1-Math.max(0,Math.min(1,fx.h[i]+wave))); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+            ctx.stroke(); requestAnimationFrame(loop);
+          }; fx.running=true; requestAnimationFrame(loop);
+        }
+        ,_spawnBarWater(id){
+          const fx = this.water2d[id]; if(!fx){ this._initBarWater(id); return setTimeout(()=>this._spawnBarWater(id),30); }
+          const chart = this.charts.bar; if(!chart) return; const data = chart.data.datasets[0].data;
+          const dmin=Math.min(...data), dmax=Math.max(...data);
+          for(let i=0;i<fx.N;i++){
+            const t=i/(fx.N-1); const idx=Math.min(data.length-1, Math.floor(t*data.length)); const v=data[idx];
+            fx.target[i]=(v-dmin)/Math.max(1e-6,(dmax-dmin));
+          }
+          for(let i=0;i<fx.N;i++){ fx.h[i]=0; fx.v[i]=(Math.random()-0.5)*0.9; }
+          for(let s=0;s<14;s++){ const j=Math.floor((0.1+0.8*Math.random())*fx.N); fx.v[j]+=2.6*(Math.random()*2-1); }
+          fx.running=true;
+        }
+
+        // Water FX per-chart (Three.js shader + 1D shallow-water sim)
+        ,_initWater(id){
+          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if(prefersReduced || !window.THREE) return;
+          if(this.waterFx[id]) return; // already
+          const chart = document.getElementById(id);
+          if(!chart) return;
+          const wrap = chart.parentElement; // water-wrap
+          const canvas = document.createElement('canvas');
+          canvas.className = 'water-canvas';
+          wrap.prepend(canvas);
+          const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setClearColor(0x000000, 0);
+          const scene = new THREE.Scene();
+          const camera = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+          const uniforms = {
+            uTime: { value: 0 },
+            uRise: { value: 0.0 },
+            uTint: { value: new THREE.Color('#0a4aa6') },
+            uFoam: { value: 0.035 },
+            uSpeed: { value: 0.25 },
+            uHeights: { value: null },
+            uCount: { value: 64 }
+          };
+          const vert = `
+            precision mediump float;
+            attribute vec3 position; attribute vec2 uv; varying vec2 vUv;
+            void main(){ vUv = uv; gl_Position = vec4(position,1.0); }
+          `;
+          const frag = `
+            precision mediump float;
+            varying vec2 vUv; uniform float uTime; uniform float uRise; uniform vec3 uTint; uniform float uFoam; uniform float uSpeed; uniform sampler2D uHeights; uniform float uCount;
+            // hash + noise
+            float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453123); }
+            float noise(vec2 p){ vec2 i = floor(p), f = fract(p); float a = hash(i);
+              float b = hash(i+vec2(1.0,0.0)); float c = hash(i+vec2(0.0,1.0)); float d = hash(i+vec2(1.0,1.0));
+              vec2 u = f*f*(3.0-2.0*f);
+              return mix(a,b,u.x) + (c-a)*u.y*(1.0-u.x) + (d-b)*u.x*u.y; }
+            float fbm(vec2 p){ float v=0.0; float a=0.5; for(int i=0;i<5;i++){ v+= a*noise(p); p*=2.02; a*=0.5; } return v; }
+            void main(){
+              // read target height from 1D texture
+              float hCol = texture2D(uHeights, vec2(vUv.x, 0.5)).r; // 0..1
+              float level = clamp(uRise * hCol, 0.0, 1.0);
+              // waves overlay
+              vec2 uv = vUv*vec2(3.0, 2.0);
+              float t = uTime * uSpeed;
+              float w = fbm(uv + vec2(t*0.6, t*0.2)) * 0.08 + fbm(uv*0.6 - vec2(t*0.3, t*0.5)) * 0.06;
+              float edge = smoothstep(level, level - uFoam - 0.02, vUv.y + w*0.06);
+              vec3 col = uTint;
+              // depth gradient
+              col *= mix(0.9, 1.6, smoothstep(0.0,1.0,level - vUv.y + 0.25));
+              // foam line
+              col += vec3(0.35,0.45,0.65) * smoothstep(0.0,1.0,edge) * 0.35;
+              float alpha = smoothstep(-0.02, 0.08, level - vUv.y + w*0.04);
+              gl_FragColor = vec4(col, alpha);
+            }
+          `;
+          const mat = new THREE.ShaderMaterial({ uniforms, vertexShader:vert, fragmentShader:frag, transparent:true });
+          const geo = new THREE.PlaneGeometry(2,2,1,1);
+          const quad = new THREE.Mesh(geo, mat); scene.add(quad);
+
+          const size = ()=>{
+            const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w,h,false);
+          };
+          size(); window.addEventListener('resize', size);
+          const clock = new THREE.Clock();
+          const animate = ()=>{
+            const dt = clock.getDelta();
+            uniforms.uTime.value += dt;
+            const fx = this.waterFx[id];
+            if(fx && fx.sim){ fx.sim.step(dt); fx.updateTexture(); }
+            renderer.render(scene, camera);
+            this.waterFx[id].raf = requestAnimationFrame(animate);
+          };
+          // placeholder texture
+          const texData = new Uint8Array(64*4);
+          const tex = new THREE.DataTexture(texData, 64, 1, THREE.RGBAFormat);
+          tex.needsUpdate = true; uniforms.uHeights.value = tex; uniforms.uCount.value = 64;
+          this.waterFx[id] = { renderer, scene, camera, uniforms, wrap, canvas, tex, texData, sim:null, raf: requestAnimationFrame(animate) };
+        }
+        ,_spawnWater(id){
+          const fx = this.waterFx[id]; if(!fx) { this._initWater(id); return setTimeout(()=>this._spawnWater(id), 30); }
+          // pick source heights
+          const source = id==='chartFlow' ? this._last.flow : this._last.pressure;
+          if(!source || source.length===0) return;
+          const N = Math.min(256, Math.max(16, source.length));
+          // resample to N columns
+          const heights = new Float32Array(N);
+          for(let i=0;i<N;i++){
+            const t = i/(N-1);
+            const idx = t*(source.length-1);
+            const i0 = Math.floor(idx), i1 = Math.min(source.length-1, i0+1);
+            const frac = idx - i0;
+            heights[i] = source[i0]*(1-frac) + source[i1]*frac;
+          }
+          // init sim
+          const h = new Float32Array(N); const v = new Float32Array(N); const target = heights;
+          for(let i=0;i<N;i++){ h[i]=0.0; v[i]= (Math.random()-0.5)*0.2; }
+          // splash impulses (pronounced)
+          for(let s=0;s<6;s++){ const j = Math.floor((0.15 + 0.7*Math.random())*N); v[j] += 1.2*(Math.random()*2-1); }
+          const k = 2.0; // spring toward target
+          const damping = 0.18;
+          const neighbor = 6.0; // wave coupling
+          const step = (dt)=>{
+            const a = Math.min(0.033, dt);
+            for(let i=0;i<N;i++){
+              const left = i>0? h[i-1]:h[i];
+              const right = i<N-1? h[i+1]:h[i];
+              const toward = (target[i] - h[i]) * k;
+              const spread = (left - h[i]) + (right - h[i]);
+              v[i] += (toward + spread*neighbor) * a;
+              v[i] *= (1.0 - damping * a);
+            }
+            for(let i=0;i<N;i++){ h[i] += v[i] * a; h[i] = Math.max(0.0, Math.min(1.0, h[i])); }
+          };
+          fx.sim = { step };
+          // texture wiring
+          const texW = N;
+          fx.texData = new Uint8Array(texW*4);
+          fx.tex.dispose();
+          fx.tex = new THREE.DataTexture(fx.texData, texW, 1, THREE.RGBAFormat);
+          fx.tex.needsUpdate = true;
+          fx.uniforms.uHeights.value = fx.tex;
+          fx.uniforms.uCount.value = texW;
+          fx.updateTexture = ()=>{
+            for(let i=0;i<texW;i++){
+              const val = Math.max(0, Math.min(1, h[i]));
+              const idx = i*4; fx.texData[idx] = Math.floor(val*255); fx.texData[idx+1]=0; fx.texData[idx+2]=0; fx.texData[idx+3]=255;
+            }
+            fx.tex.needsUpdate = true;
+          };
+          // animate rise and swoosh
+          if(window.gsap){
+            fx.uniforms.uRise.value = 0.0;
+            gsap.to(fx.uniforms.uRise, { value: 1.0, duration: 1.8, ease:'power2.out' });
+            gsap.fromTo(fx.uniforms.uSpeed, { value: 0.6 }, { value: 0.25, duration: 2.2, ease:'power2.out' });
+          } else {
+            fx.uniforms.uRise.value = 1.0;
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>
