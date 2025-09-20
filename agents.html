@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VodAct — AI Agents</title>
+  <script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-200 font-display">
+  <div class="pointer-events-none fixed inset-0 -z-10">
+    <div class="absolute -top-24 right-0 h-72 w-72 rounded-full bg-emerald-400/15 blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 h-72 w-72 rounded-full bg-slate-700/40 blur-3xl"></div>
+  </div>
+  <main class="mx-auto flex min-h-screen max-w-5xl flex-col gap-12 px-6 py-14">
+    <header class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-3">
+        <div class="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/40">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M12 8c-2.21 0-4 1.79-4 4"/><path d="M12 4c-4.418 0-8 3.582-8 8"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M12 20c-4.418 0-8-3.582-8-8"/><path d="M12 16c-2.21 0-4-1.79-4-4"/><path d="M12 8c2.21 0 4 1.79 4 4"/><path d="M12 4c4.418 0 8 3.582 8 8"/><path d="M12 16c2.21 0 4 1.79 4 4"/></svg>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-[0.3em] text-emerald-300/70">VodAct</p>
+          <h1 class="text-2xl font-bold text-white">AI Agents Gallery</h1>
+        </div>
+      </div>
+      <nav class="flex items-center gap-3 text-sm">
+        <a href="index.html" class="rounded-lg border border-white/20 px-3 py-2 text-slate-200/80 hover:bg-white/10">Home</a>
+        <a href="dashboard.html" class="rounded-lg border border-white/20 px-3 py-2 text-slate-200/80 hover:bg-white/10">Control Deck</a>
+        <a href="reports.html" class="rounded-lg border border-white/20 px-3 py-2 text-slate-200/80 hover:bg-white/10">Reports</a>
+      </nav>
+    </header>
+
+    <section class="space-y-6">
+      <p class="text-lg text-slate-200/90">Review each agent’s charter, telemetry cadence, and recommended actions without the broader dashboard context. This page is ideal for documenting responsibilities or sharing quick briefs with operations teams.</p>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <article class="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+          <h2 class="text-lg font-semibold text-white">Agent dossiers</h2>
+          <p class="mt-2 text-sm text-slate-300/80">Leak detection, anomaly scanning, maintenance planning, and more — summarized with KPIs and next actions for rapid triage.</p>
+        </article>
+        <article class="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+          <h2 class="text-lg font-semibold text-white">Playbook alignment</h2>
+          <p class="mt-2 text-sm text-slate-300/80">Capture priorities, alert thresholds, and automation modes to align human crews with digital counterparts.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-sm uppercase tracking-[0.3em] text-emerald-200/70">Return to orchestration</h2>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <a href="index.html" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-3 text-center text-sm font-semibold text-white shadow-lg shadow-emerald-500/40">Launch full VodAct experience</a>
+        <a href="mailto:agents@vodact.io" class="rounded-xl border border-white/20 px-5 py-3 text-center text-sm text-slate-200/80 hover:bg-white/10">Request custom agents</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

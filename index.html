@@ -50,7 +50,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <!-- Three.js -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.min.js"></script>
 
   <!-- Lottie -->
   <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
@@ -151,35 +151,26 @@
           <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l6 3-6 3-6-3 6-3Z"/><path d="M18 6v6l-6 3-6-3V6"/><path d="M6 12v6l6 3 6-3v-6"/></svg>
         </div>
         <div class="leading-tight">
-          <div class="text-xl font-semibold tracking-tight">AquaFlow Nexus</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400">Elegant Water Operations</div>
-        </div>
-      </div>
-
-      <!-- Tabs (Desktop) -->
-      <nav class="ml-6 hidden md:flex gap-1 text-sm">
-        <button @click="tab='dashboard'; scrollToId('hero')" :class="tab==='dashboard' ? 'px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium' : 'px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'">Dashboard</button>
-        <button @click="tab='reports'; scrollToId('reports')" :class="tab==='reports' ? 'px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium' : 'px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'">Reports</button>
-        <button @click="tab='agents'; scrollToId('agents')" :class="tab==='agents' ? 'px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 font-medium' : 'px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'">AI Agents</button>
-      </nav>
-
-      <!-- Magic Dropdown (Mobile/Quick) -->
-      <div class="relative md:ml-2" x-data="{open:false}" @keydown.escape.window="open=false">
-        <button @click="open=!open" class="px-3 py-2 text-sm rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 flex items-center gap-2">
-          <i data-lucide="wand-2" class="h-4 w-4"></i>
-          Switch
-          <i data-lucide="chevron-down" class="h-4 w-4"></i>
-        </button>
-        <div x-show="open" x-transition.opacity x-transition.scale.origin.top.right @click.outside="open=false" class="absolute right-0 mt-2 w-56 z-50">
-          <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-2 shadow-2xl">
-            <button @click="tab='dashboard'; open=false; scrollToId('hero')" class="w-full text-left px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2"><i data-lucide="layout-dashboard" class="h-4 w-4"></i> Dashboard</button>
-            <button @click="tab='reports'; open=false; scrollToId('reports')" class="w-full text-left px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2"><i data-lucide="bar-chart-3" class="h-4 w-4"></i> Reports</button>
-            <button @click="tab='agents'; open=false; scrollToId('agents')" class="w-full text-left px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2"><i data-lucide="bot" class="h-4 w-4"></i> AI Agents</button>
-          </div>
+          <div class="text-xl font-semibold tracking-tight">VodAct Nexus</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Fluid Intelligence Console</div>
         </div>
       </div>
 
       <div class="ml-auto flex items-center gap-2">
+        <div class="relative" x-data="{open:false}" @keydown.escape.window="open=false">
+          <button @click="open=!open" class="px-3 py-2 text-sm rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 flex items-center gap-2">
+            <i data-lucide="grid" class="h-4 w-4"></i>
+            Views
+            <i data-lucide="chevron-down" class="h-4 w-4"></i>
+          </button>
+          <div x-show="open" x-transition.opacity x-transition.scale.origin.top.right @click.outside="open=false" class="absolute right-0 mt-2 w-56 z-50">
+            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-2 shadow-2xl">
+              <a href="dashboard.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="layout-dashboard" class="h-4 w-4"></i> Dashboard</a>
+              <a href="reports.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="bar-chart-3" class="h-4 w-4"></i> Reports</a>
+              <a href="agents.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="bot" class="h-4 w-4"></i> AI Agents</a>
+            </div>
+          </div>
+        </div>
         <div class="text-[11px] rounded-full px-2.5 py-1 border border-slate-200/70 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 inline-flex items-center gap-2">
           <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span>
           Operational
@@ -195,33 +186,29 @@
   </header>
 
   <!-- Hero -->
-  <section id="hero" class="relative overflow-hidden">
-    <!-- Neon gradients -->
-    <div class="pointer-events-none absolute inset-0 -z-10">
-      <div class="absolute -top-20 -left-32 h-72 w-72 bg-emerald-400/30 blur-3xl rounded-full"></div>
-      <div class="absolute top-10 -right-40 h-72 w-72 bg-purple-500/25 blur-3xl rounded-full"></div>
-      <div class="absolute bottom-0 left-1/3 h-60 w-60 bg-teal-400/20 blur-3xl rounded-full"></div>
+  <section id="hero" data-hero class="relative overflow-hidden min-h-[70vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-24">
+    <div class="absolute inset-0 -z-10 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 opacity-95 dark:opacity-100"></div>
+    <div class="absolute inset-0 -z-[5] pointer-events-none">
+      <div class="absolute -top-24 -left-24 h-64 w-64 bg-emerald-400/20 blur-3xl rounded-full"></div>
+      <div class="absolute top-12 right-0 h-72 w-72 bg-sky-400/20 blur-3xl rounded-full"></div>
+      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 h-80 w-80 bg-purple-500/15 blur-3xl rounded-full"></div>
     </div>
-
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-      <div class="space-y-5 will-change-transform">
-        <h1 class="text-4xl md:text-6xl font-black tracking-tight leading-tight">
-          Orchestrate Water Intelligence
-          <span class="block bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-teal-300 to-purple-400">with Over-the-Top Elegance</span>
-        </h1>
-        <p class="text-slate-600 dark:text-slate-300 text-lg">Realtime monitoring, predictive insights, and AI assistance — wrapped in glassmorphism and neon calm. Smooth as water, sharp as signal.</p>
-        <div class="flex items-center gap-3">
-          <a href="#dashboard" @click.prevent="tab='dashboard'; scrollToId('dashboard')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 transition">View Dashboard</a>
-          <a href="#reports" @click.prevent="tab='reports'; scrollToId('reports')" class="px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-800 glass hover:bg-white/80 dark:hover:bg-slate-900/60 transition">Explore Reports</a>
-        </div>
-        <!-- Lottie divider -->
-        <div id="hero-lottie" class="h-20 opacity-80"></div>
+    <canvas id="heroParticles" aria-hidden="true" class="absolute inset-0 -z-10 w-full h-full pointer-events-none"></canvas>
+    <div class="relative z-10 w-full max-w-3xl mx-auto text-center space-y-8">
+      <h1 class="sr-only">VodAct</h1>
+      <div class="inline-flex items-center justify-center">
+        <span data-hero-word aria-hidden="true" class="text-5xl md:text-7xl lg:text-8xl font-black tracking-tight uppercase leading-none drop-shadow-[0_12px_60px_rgba(59,130,246,0.45)] text-white">VodAct</span>
       </div>
-
-      <!-- Three.js canvas -->
-      <div class="relative">
-        <canvas id="heroThree" class="w-full h-[340px] md:h-[460px] rounded-2xl border border-white/20 dark:border-slate-800 glass shadow-glass"></canvas>
-        <div class="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-white/10"></div>
+      <p class="text-slate-200/80 text-lg sm:text-xl">
+        Fluid operations for cities that never pause. VodAct fuses telemetry, simulation, and AI oversight into a single glassy control nexus.
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+        <a href="dashboard.html" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 transition">
+          Enter Control Deck
+        </a>
+        <a href="reports.html" class="px-5 py-3 rounded-xl border border-white/20 bg-white/5 text-slate-100 hover:bg-white/15 transition">
+          Review Insights
+        </a>
       </div>
     </div>
   </section>
@@ -820,17 +807,17 @@
 
           // Lottie - subtle looping lines
           if(window.lottie){
-            lottie.loadAnimation({
-              container: document.getElementById('hero-lottie'),
-              renderer: 'svg',
-              loop: true,
-              autoplay: true,
-              path: 'https://assets10.lottiefiles.com/packages/lf20_cg3r9pny.json'
-            });
+            const heroLottie = document.getElementById('hero-lottie');
+            if(heroLottie){
+              lottie.loadAnimation({
+                container: heroLottie,
+                renderer: 'svg',
+                loop: true,
+                autoplay: true,
+                path: 'https://assets10.lottiefiles.com/packages/lf20_cg3r9pny.json'
+              });
+            }
           }
-
-          // Three.js hero
-          this._initThree();
 
           // Extra motion (progressive enhancement)
           this._initCursorGlow();
@@ -868,71 +855,6 @@
 
           document.addEventListener('visibilitychange', ()=>{ if(document.hidden) this._stopAutoPlay(); });
           window.addEventListener('beforeunload', ()=>this._stopAutoPlay());
-        },
-
-        // Three.js
-        _three: { scene:null, camera:null, renderer:null, mesh:null, rafId:0 },
-        _initThree(){
-          const canvas = document.getElementById('heroThree');
-          const W = canvas.clientWidth, H = canvas.clientHeight;
-          const scene = new THREE.Scene();
-          scene.fog = new THREE.FogExp2(0x0b1020, 0.012);
-
-          const camera = new THREE.PerspectiveCamera(45, W/H, 0.1, 100);
-          camera.position.set(0, 0.6, 3);
-
-          const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-          renderer.setSize(W, H);
-
-          const glowMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, emissive: 0x22c55e, emissiveIntensity: 0.9, metalness: 0.3, roughness: 0.2 });
-          const geo = new THREE.IcosahedronGeometry(1, 2);
-          const mesh = new THREE.Mesh(geo, glowMat);
-          scene.add(mesh);
-
-          const light = new THREE.PointLight(0x22c55e, 1.2, 10);
-          light.position.set(2, 2, 2);
-          scene.add(light);
-
-          const rim = new THREE.DirectionalLight(0x8b5cf6, 0.8);
-          rim.position.set(-2, 1, -1);
-          scene.add(rim);
-
-          const animate = () => {
-            mesh.rotation.x += 0.004;
-            mesh.rotation.y += 0.006;
-            renderer.render(scene, camera);
-            this._three.rafId = requestAnimationFrame(animate);
-          };
-          animate();
-
-          const onResize = () => {
-            const w = canvas.clientWidth, h = canvas.clientHeight;
-            renderer.setSize(w, h);
-            camera.aspect = w / h;
-            camera.updateProjectionMatrix();
-          };
-          window.addEventListener('resize', onResize);
-
-          this._three = { scene, camera, renderer, mesh, rafId: this._three.rafId };
-
-          // Mouse parallax for camera (very subtle)
-          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if(!prefersReduced){
-            const lerp = (a,b,t)=>a+(b-a)*t;
-            let tx = 0, ty = 0;
-            window.addEventListener('pointermove', (e)=>{
-              const x = (e.clientX / window.innerWidth) * 2 - 1;
-              const y = (e.clientY / window.innerHeight) * 2 - 1;
-              tx = x * 0.15; ty = -y * 0.1;
-            });
-            const parallax = ()=>{
-              camera.position.x = lerp(camera.position.x, tx, 0.05);
-              camera.position.y = lerp(camera.position.y, ty, 0.05);
-              this._three.rafId = requestAnimationFrame(parallax);
-            };
-            parallax();
-          }
         },
 
         // Cursor glow
@@ -1729,6 +1651,323 @@
         }
       }
     }
+  </script>
+  <script>
+    (function(){
+      const initHeroField = () => {
+        const THREE = window.THREE;
+        if(!THREE) return;
+        const container = document.querySelector('[data-hero]');
+        const canvas = document.getElementById('heroParticles');
+        const wordEl = document.querySelector('[data-hero-word]');
+        if(!container || !canvas || !wordEl) return;
+
+        if(!supportsWebGL()){
+          canvas.remove();
+          return;
+        }
+
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const particleGoal = prefersReduced ? 20000 : 60000;
+
+        const PARTICLE_VERT = `
+precision highp float;
+
+attribute vec3 position;
+attribute float aSeed;
+
+uniform float uTime;
+uniform vec2 uMouse;
+uniform float uHover;
+uniform float uPointSize;
+uniform float uMotion;
+
+varying float vOpacity;
+
+vec3 mod289(vec3 x){ return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec2 mod289(vec2 x){ return x - floor(x * (1.0 / 289.0)) * 289.0; }
+vec3 permute(vec3 x){ return mod289(((x * 34.0) + 1.0) * x); }
+
+float snoise(vec2 v){
+  const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+  vec2 i = floor(v + dot(v, C.yy));
+  vec2 x0 = v - i + dot(i, C.xx);
+  vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  vec4 x12 = x0.xyxy + C.xxzz;
+  x12.xy -= i1;
+  vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+  vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+  m = m * m;
+  m = m * m;
+  vec3 x = 2.0 * fract(p * C.www) - 1.0;
+  vec3 h = abs(x) - 0.5;
+  vec3 ox = floor(x + 0.5);
+  vec3 a0 = x - ox;
+  m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+  vec3 g;
+  g.x = a0.x * x0.x + h.x * x0.y;
+  g.y = a0.y * x12.x + h.y * x12.y;
+  g.z = a0.z * x12.z + h.z * x12.w;
+  return 130.0 * dot(m, g);
+}
+
+float falloff(float d, float radius){
+  float x = clamp(d / radius, 0.0, 1.0);
+  float smooth = 1.0 - x * x * (3.0 - 2.0 * x);
+  return smooth / (0.18 + d * 14.0);
+}
+
+void main(){
+  vec2 pos = position.xy;
+  float time = uTime * 0.25 + aSeed * 6.0;
+  float n = snoise(pos * 1.8 + vec2(time, -time));
+  vec2 drift = vec2(cos(n * 6.28318 + aSeed), sin(n * 6.28318 - aSeed)) * 0.04 * uMotion;
+  pos += drift;
+
+  vec2 delta = pos - uMouse;
+  float dist = length(delta) + 1e-6;
+  float repulse = falloff(dist, 0.45) * uHover;
+  pos += normalize(delta) * repulse * 0.42;
+
+  vOpacity = clamp(0.5 + repulse * 1.2, 0.45, 1.0);
+
+  gl_PointSize = uPointSize;
+  gl_Position = vec4(pos, 0.0, 1.0);
+}
+`;
+
+        const PARTICLE_FRAG = `
+precision mediump float;
+
+varying float vOpacity;
+
+void main(){
+  vec2 p = gl_PointCoord - 0.5;
+  float d = dot(p, p);
+  if(d > 0.25) discard;
+  float alpha = smoothstep(0.25, 0.0, d) * vOpacity;
+  vec3 color = vec3(0.47, 0.85, 0.98);
+  gl_FragColor = vec4(color, alpha);
+}
+`;
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias:false, alpha:true });
+        renderer.setClearColor(0x000000, 0);
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
+
+        const uniforms = {
+          uTime: { value: 0 },
+          uMouse: { value: new THREE.Vector2(2, 2) },
+          uHover: { value: 0 },
+          uPointSize: { value: 2.0 },
+          uMotion: { value: prefersReduced ? 0.45 : 1.0 }
+        };
+
+        const material = new THREE.ShaderMaterial({
+          vertexShader: PARTICLE_VERT,
+          fragmentShader: PARTICLE_FRAG,
+          uniforms,
+          transparent: true,
+          depthWrite: false,
+          depthTest: false,
+          blending: THREE.AdditiveBlending
+        });
+
+        const points = new THREE.Points(new THREE.BufferGeometry(), material);
+        points.frustumCulled = false;
+        scene.add(points);
+
+        const rebuildGeometry = () => {
+          const sample = sampleText(wordEl.textContent || 'VodAct', particleGoal);
+          const nextGeometry = new THREE.BufferGeometry();
+          nextGeometry.setAttribute('position', new THREE.BufferAttribute(sample.positions, 3));
+          nextGeometry.setAttribute('aSeed', new THREE.BufferAttribute(sample.seeds, 1));
+          const previous = points.geometry;
+          points.geometry = nextGeometry;
+          if(previous) previous.dispose();
+        };
+
+        const resize = () => {
+          const rect = container.getBoundingClientRect();
+          const width = Math.max(1, rect.width);
+          const height = Math.max(1, rect.height);
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          renderer.setPixelRatio(dpr);
+          renderer.setSize(width, height, false);
+          uniforms.uPointSize.value = (prefersReduced ? 1.4 : 2.2) * dpr;
+        };
+
+        const updateMouse = (event) => {
+          const rect = container.getBoundingClientRect();
+          const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+          const y = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
+          uniforms.uMouse.value.set(x, y);
+        };
+
+        const resetMouse = () => {
+          uniforms.uMouse.value.set(2, 2);
+        };
+
+        const setHover = (value) => {
+          if(window.gsap){
+            gsap.to(uniforms.uHover, { value, duration: value ? 0.35 : 0.6, ease:'power2.out' });
+          } else {
+            uniforms.uHover.value = value;
+          }
+        };
+
+        let frameId = 0;
+        let running = true;
+        const animate = (time) => {
+          if(!running) return;
+          uniforms.uTime.value = time * 0.001;
+          renderer.render(scene, camera);
+          frameId = requestAnimationFrame(animate);
+        };
+
+        const stop = () => {
+          running = false;
+          if(frameId) cancelAnimationFrame(frameId);
+        };
+
+        const start = () => {
+          if(running) return;
+          running = true;
+          frameId = requestAnimationFrame(animate);
+        };
+
+        let rebuildTimer = 0;
+        const handleResize = () => {
+          resize();
+          if(prefersReduced) return;
+          if(rebuildTimer) clearTimeout(rebuildTimer);
+          rebuildTimer = window.setTimeout(rebuildGeometry, 220);
+        };
+
+        rebuildGeometry();
+        resize();
+        frameId = requestAnimationFrame(animate);
+
+        if(!prefersReduced){
+          container.addEventListener('pointermove', updateMouse);
+          container.addEventListener('pointerleave', () => { resetMouse(); setHover(0); });
+        } else {
+          container.addEventListener('pointermove', updateMouse);
+          container.addEventListener('pointerleave', () => { resetMouse(); setHover(0); });
+        }
+
+        wordEl.addEventListener('pointerenter', () => setHover(1));
+        wordEl.addEventListener('pointerleave', () => setHover(0));
+
+        window.addEventListener('resize', handleResize);
+        document.addEventListener('visibilitychange', () => {
+          if(document.hidden){
+            stop();
+            resetMouse();
+            setHover(0);
+          } else {
+            resize();
+            start();
+          }
+        });
+
+        function supportsWebGL(){
+          try {
+            const testCanvas = document.createElement('canvas');
+            return !!(testCanvas.getContext('webgl2') || testCanvas.getContext('webgl'));
+          } catch (err) {
+            return false;
+          }
+        }
+
+        const maskCache = new Map();
+        function getMaskData(text){
+          const key = text.toUpperCase();
+          if(maskCache.has(key)) return maskCache.get(key);
+          const width = 2048;
+          const height = 1024;
+          const offscreen = document.createElement('canvas');
+          offscreen.width = width;
+          offscreen.height = height;
+          const ctx = offscreen.getContext('2d');
+          if(!ctx) return null;
+          ctx.fillStyle = 'black';
+          ctx.fillRect(0, 0, width, height);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const padding = 0.12;
+          const baseSize = 512;
+          const family = 'Inter, Segoe UI, sans-serif';
+          ctx.font = `900 ${baseSize}px ${family}`;
+          const metrics = ctx.measureText(key);
+          const desiredWidth = width * (1 - padding * 2);
+          const widthScale = desiredWidth / Math.max(metrics.width, 1);
+          let fontSize = baseSize * widthScale;
+          ctx.font = `900 ${fontSize}px ${family}`;
+          const metrics2 = ctx.measureText(key);
+          const metricsHeight = (metrics2.actualBoundingBoxAscent + metrics2.actualBoundingBoxDescent) || fontSize;
+          const desiredHeight = height * (1 - padding * 2);
+          if(metricsHeight > 0){
+            const heightScale = desiredHeight / metricsHeight;
+            if(heightScale < 1) fontSize *= heightScale;
+            ctx.font = `900 ${fontSize}px ${family}`;
+          }
+          ctx.fillStyle = 'white';
+          ctx.fillText(key, width / 2, height / 2);
+          const image = ctx.getImageData(0, 0, width, height);
+          const record = { width, height, data: image.data };
+          maskCache.set(key, record);
+          return record;
+        }
+
+        function sampleText(text, count){
+          const mask = getMaskData(text);
+          if(!mask){
+            return {
+              positions: new Float32Array(3),
+              seeds: new Float32Array(1),
+              count: 1
+            };
+          }
+          const positions = new Float32Array(count * 3);
+          const seeds = new Float32Array(count);
+          let accepted = 0;
+          let tries = 0;
+          const maxTries = count * 30;
+          while(accepted < count && tries < maxTries){
+            tries++;
+            const x = Math.random() * mask.width;
+            const y = Math.random() * mask.height;
+            const idx = ((y | 0) * mask.width + (x | 0)) * 4;
+            if(mask.data[idx] > 180){
+              const nx = x / mask.width * 2 - 1;
+              const ny = -((y / mask.height) * 2 - 1);
+              positions[accepted * 3] = nx + (Math.random() - 0.5) * 0.0025;
+              positions[accepted * 3 + 1] = ny + (Math.random() - 0.5) * 0.0025;
+              positions[accepted * 3 + 2] = 0;
+              seeds[accepted] = Math.random();
+              accepted++;
+            }
+          }
+          if(accepted < count){
+            return {
+              positions: positions.slice(0, accepted * 3),
+              seeds: seeds.slice(0, accepted),
+              count: accepted
+            };
+          }
+          return { positions, seeds, count: accepted };
+        }
+
+      };
+
+      if(document.readyState === 'complete' || document.readyState === 'interactive'){
+        requestAnimationFrame(initHeroField);
+      } else {
+        document.addEventListener('DOMContentLoaded', () => initHeroField());
+      }
+    })();
   </script>
 </body>
 </html>
