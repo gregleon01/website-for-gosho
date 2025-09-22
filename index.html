@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" x-data="app()" x-init="init()">
+<html lang="en" x-data="app()" x-init="init()" class="scroll-smooth">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>AquaFlow Nexus — Elegant Water Ops</title>
+  <title>AquaFlow Orchestrator — Multi-Agent Control Surface</title>
 
-  <!-- Tailwind CSS (Play CDN) -->
   <script>
     window.tailwind = window.tailwind || {};
     window.tailwind.config = {
@@ -13,22 +12,24 @@
       theme: {
         extend: {
           colors: {
-            ink: '#0b1020',
-            neon: {
-              emerald: '#10b981',
-              teal: '#14b8a6',
-              purple: '#8b5cf6'
-            }
+            midnight: '#031028',
+            abyss: '#041b36',
+            zima: '#1c6bf2',
+            tide: '#1a9ad6',
+            foam: '#c8f2ff',
+            coral: '#ff8870',
+            limepulse: '#73f3c4',
+            slateheart: '#0f1f35',
+            ink: '#0b1628'
+          },
+          fontFamily: {
+            display: ['Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial']
           },
           boxShadow: {
-            glass: '0 1px 1px rgba(2,8,20,.06), 0 12px 30px rgba(2,8,20,.08)',
-            neon: '0 0 0 .5px rgba(99,102,241,.45), 0 8px 24px rgba(139,92,246,.25), inset 0 0 0 1px rgba(255,255,255,.05)'
+            depth: '0 24px 50px -12px rgba(3,16,40,0.55)'
           },
           backdropBlur: {
             xs: '2px'
-          },
-          fontFamily: {
-            display: ["Inter", "ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Helvetica", "Arial"]
           }
         }
       }
@@ -36,1938 +37,1112 @@
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Alpine.js -->
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
-  <!-- GSAP + ScrollTrigger -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.10/dist/cdn.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-
-  <!-- Lenis (smooth scroll) -->
-  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.39/bundled/lenis.min.js"></script>
-
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
-  <!-- Three.js -->
   <script src="https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.min.js"></script>
-
-  <!-- Lottie -->
-  <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
-
-  <!-- Icons (Lucide) -->
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.js"></script>
 
-  <!-- VanillaTilt (3D tilt on hover) -->
-  <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.0/dist/vanilla-tilt.min.js"></script>
-
   <style>
-    [x-cloak]{ display:none !important; }
-    .glass {
-      background: linear-gradient(180deg, rgba(255,255,255,.65), rgba(255,255,255,.5));
-      backdrop-filter: blur(10px);
-    }
-    .dark .glass {
-      background: linear-gradient(180deg, rgba(15,23,42,.5), rgba(15,23,42,.35));
-      backdrop-filter: blur(10px);
-    }
-    .neon-ring {
-      box-shadow: 0 0 0 1px rgba(20,184,166,.4), 0 10px 30px rgba(16,185,129,.2), inset 0 0 0 1px rgba(255,255,255,.06);
-    }
-
-    /* Cursor glow (non-interfering, pointer-events: none) */
-    .cursor-glow {
+    body { background-color: #031028; color: #d3deff; position: relative; }
+    body::before {
+      content: '';
       position: fixed;
-      left: 0; top: 0;
-      width: 42px; height: 42px;
-      margin-left: -21px; margin-top: -21px;
-      border-radius: 9999px;
+      inset: 0;
+      background: radial-gradient(60% 80% at 10% 20%, rgba(28,107,242,0.15), transparent 65%),
+                  radial-gradient(55% 70% at 80% 10%, rgba(26,154,214,0.12), transparent 70%),
+                  radial-gradient(70% 75% at 30% 80%, rgba(115,243,196,0.08), transparent 65%);
       pointer-events: none;
-      z-index: 60;
-      mix-blend-mode: screen;
-      background: radial-gradient(closest-side, rgba(34,197,94,0.45), rgba(59,130,246,0.25) 55%, transparent 70%);
-      filter: blur(6px);
-      transform: translate3d(-100px, -100px, 0) scale(0.9);
-      opacity: 0.85;
+      z-index: -9;
     }
-    /* Floating blobs for hero gradients */
-    @keyframes float {
-      0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
-      50%  { transform: translate3d(0, -14px, 0) rotate(3deg); }
-      100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    .glass { background: rgba(12, 24, 46, 0.68); backdrop-filter: blur(18px); border: 1px solid rgba(88, 144, 255, 0.14); box-shadow: 0 24px 60px -24px rgba(12,24,46,0.8); }
+    .glass-light { background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2); }
+    .metric-card { position: relative; overflow: hidden; }
+    .metric-card::after {
+      content: '';
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(40% 40% at 20% 20%, rgba(28,107,242,0.3), transparent);
+      opacity: 0;
+      transition: opacity 0.4s ease;
     }
-    .float-slow   { animation: float 14s ease-in-out infinite; will-change: transform; }
-    .float-med    { animation: float 10s ease-in-out infinite; will-change: transform; }
-    .float-fast   { animation: float 7s  ease-in-out infinite; will-change: transform; }
-    /* Water FX under charts */
-    .water-wrap { position: relative; }
-    .water-canvas { position:absolute; inset:0; pointer-events:none; z-index:0; }
-    .water-wrap canvas[id^='chart'] { position: relative; z-index: 1; }
-    .water2d-canvas { position:absolute; inset:0; pointer-events:none; z-index:0; }
-    .water2d-canvas-top { position:absolute; inset:0; pointer-events:none; z-index:2; }
-    /* Jelly cards */
-    .jelly-card { backdrop-filter: blur(10px); }
-    .jelly-card::before {
-      content: ""; position: absolute; inset: 0; border-radius: 1rem; pointer-events: none;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.08);
+    .metric-card:hover { border-color: rgba(200,242,255,0.55); box-shadow: 0 22px 55px -20px rgba(28,107,242,0.65); }
+    .metric-card:hover::after { opacity: 1; }
+    .section-title span { background: linear-gradient(120deg,#1c6bf2 0%,#2ad3ff 70%,#73f3c4 100%); -webkit-background-clip: text; color: transparent; }
+    .status-pill[data-status="healthy"] { color: #73f3c4; background-color: rgba(115,243,196,0.14); }
+    .status-pill[data-status="caution"] { color: #ffd166; background-color: rgba(255,209,102,0.14); }
+    .status-pill[data-status="critical"] { color: #ff8870; background-color: rgba(255,136,112,0.16); }
+    .spark-line { height: 42px; border-radius: 999px; background: linear-gradient(90deg, rgba(28,107,242,0.45), rgba(115,243,196,0.45)); position: relative; overflow: hidden; }
+    .spark-line::after { content:''; position:absolute; inset:0; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0 6px, transparent 6px 12px); mix-blend-mode: screen; animation: flow 6s linear infinite; }
+    @keyframes flow { to { transform: translateX(-100%); } }
+    .nebula {
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(48% 58% at 30% 20%, rgba(115,243,196,0.35), transparent 70%),
+                  radial-gradient(64% 54% at 70% 70%, rgba(28,107,242,0.3), transparent 75%);
+      filter: blur(48px);
+      opacity: 0.55;
+      pointer-events: none;
     }
-    .jelly-card::after {
-      content: ""; position: absolute; inset: -2px; border-radius: 1.1rem; pointer-events: none;
-      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.02));
-      mask: radial-gradient(120% 120% at 10% 0%, black 20%, transparent 60%);
-    }
-    .jelly-layers { overflow: hidden; border-radius: 1rem; }
-    .jelly-highlight,
-    .jelly-shine { position:absolute; inset:0; }
-    .jelly-highlight {
-      background: radial-gradient(400px 300px at var(--mx,60%) var(--my,30%), rgba(255,255,255,0.15), transparent 60%);
-      mix-blend-mode: screen; filter: blur(8px);
-    }
-    .jelly-shine {
-      background: conic-gradient(from 210deg at var(--mx,60%) var(--my,30%), rgba(255,255,255,0.20), rgba(255,255,255,0.05), transparent 40%);
-      opacity: .6; filter: blur(10px);
-    }
-    .dark .jelly-highlight { background: radial-gradient(400px 300px at var(--mx,60%) var(--my,30%), rgba(255,255,255,0.10), transparent 60%); }
-    .dark .jelly-shine { opacity: .45; }
-    @media (prefers-reduced-motion: reduce) {
-      .cursor-glow { display: none; }
-      .float-slow, .float-med, .float-fast { animation: none; }
-    }
+    .pipe-scene { position: relative; width: 100%; aspect-ratio: 16 / 9; background: radial-gradient(60% 80% at 50% 50%, rgba(3,16,40,0.8), rgba(3,16,40,0.95)); border-radius: 1.25rem; border: 1px solid rgba(115,243,196,0.18); overflow: hidden; box-shadow: 0 28px 70px -30px rgba(3,16,40,0.9); }
+    .pipe-scene::after { content:''; position:absolute; inset:0; background: radial-gradient(60% 60% at 50% 50%, rgba(255,255,255,0.1), transparent 80%); pointer-events:none; mix-blend-mode: screen; }
+    .pipe-overlay { position: absolute; inset: 0; pointer-events:none; display:flex; align-items:flex-end; justify-content:space-between; padding:1.25rem; font-size:0.75rem; color: rgba(200,242,255,0.8); letter-spacing:0.18em; text-transform:uppercase; }
+    .badge-chip { display:inline-flex; align-items:center; gap:0.35rem; padding:0.35rem 0.75rem; border-radius:999px; font-size:0.68rem; text-transform:uppercase; letter-spacing:0.18em; border:1px solid rgba(200,242,255,0.3); background:rgba(3,16,40,0.65); }
+    .grid-veil { background: linear-gradient(135deg, rgba(28,107,242,0.08) 0%, rgba(115,243,196,0.06) 100%); border:1px solid rgba(255,255,255,0.06); border-radius:1.5rem; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 35px 70px -40px rgba(0,0,0,0.6); }
   </style>
-
-  <noscript>
-    <div style="padding:12px; background:#fee2e2; color:#7f1d1d; text-align:center; font-family:system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;">
-      JavaScript is disabled. Please enable it to view the interactive dashboard.
-    </div>
-  </noscript>
 </head>
-<body class="font-display bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-200 selection:bg-purple-500/20 selection:text-purple-100">
+<body class="font-display bg-midnight text-slate-100">
+  <div class="relative min-h-screen overflow-hidden">
+    <canvas id="gradient-canvas" class="pointer-events-none fixed inset-0 -z-10"></canvas>
 
-  <!-- Top Nav -->
-  <header class="sticky top-0 z-50 border-b border-white/20 dark:border-slate-800/80 glass">
-    <div class="mx-auto max-w-7xl h-16 px-4 sm:px-6 lg:px-8 flex items-center gap-3">
-      <div class="flex items-center gap-2">
-        <div class="h-9 w-9 rounded-xl bg-gradient-to-tr from-teal-500 to-purple-500 grid place-items-center shadow-md text-white neon-ring">
-          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l6 3-6 3-6-3 6-3Z"/><path d="M18 6v6l-6 3-6-3V6"/><path d="M6 12v6l6 3 6-3v-6"/></svg>
+    <header class="sticky top-0 z-40 bg-ink/80 backdrop-blur border-b border-white/5">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-zima to-tide grid place-items-center text-white shadow-lg shadow-blue-900/40">
+            <i data-lucide="droplets" class="h-5 w-5"></i>
+          </div>
+          <div>
+            <div class="text-lg font-semibold tracking-tight">AquaFlow Orchestrator</div>
+            <p class="text-xs text-slate-300/70">Real-time command &amp; control for municipal water networks</p>
+          </div>
         </div>
-        <div class="leading-tight">
-          <div class="text-xl font-semibold tracking-tight">VodAct Nexus</div>
-          <div class="text-[11px] text-slate-500 dark:text-slate-400">Fluid Intelligence Console</div>
-        </div>
-      </div>
-
-      <div class="ml-auto flex items-center gap-2">
-        <div class="relative" x-data="{open:false}" @keydown.escape.window="open=false">
-          <button @click="open=!open" class="px-3 py-2 text-sm rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 flex items-center gap-2">
+        <nav class="hidden md:flex items-center gap-6 text-sm text-slate-200/80">
+          <a href="#overview" class="hover:text-foam transition">Overview</a>
+          <a href="#live-feed" class="hover:text-foam transition">Live Feed</a>
+          <a href="#incidents" class="hover:text-foam transition">Incidents</a>
+          <a href="#network" class="hover:text-foam transition">Network</a>
+          <a href="#agents" class="hover:text-foam transition">Agents</a>
+          <a href="#optimize" class="hover:text-foam transition">Optimize</a>
+          <a href="#reports" class="hover:text-foam transition">Reports</a>
+          <a href="#customers" class="hover:text-foam transition">Customers</a>
+        </nav>
+        <div class="flex items-center gap-2">
+          <button class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/15 text-sm text-foam hover:border-foam/80 transition" @click="toggleTheme()">
+            <i data-lucide="sun-moon" class="h-4 w-4"></i>
+            Toggle Theme
+          </button>
+          <button class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-gradient-to-r from-zima via-tide to-limepulse text-midnight font-medium shadow-lg shadow-blue-900/40 hover:shadow-blue-800/60 transition" href="#agents">
             <i data-lucide="grid" class="h-4 w-4"></i>
-            Views
-            <i data-lucide="chevron-down" class="h-4 w-4"></i>
-          </button>
-          <div x-show="open" x-transition.opacity x-transition.scale.origin.top.right @click.outside="open=false" class="absolute right-0 mt-2 w-56 z-50">
-            <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 p-2 shadow-2xl">
-              <a href="dashboard.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="layout-dashboard" class="h-4 w-4"></i> Dashboard</a>
-              <a href="reports.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="bar-chart-3" class="h-4 w-4"></i> Reports</a>
-              <a href="agents.html" class="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="bot" class="h-4 w-4"></i> AI Agents</a>
-            </div>
-          </div>
-        </div>
-        <div class="text-[11px] rounded-full px-2.5 py-1 border border-slate-200/70 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 inline-flex items-center gap-2">
-          <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span>
-          Operational
-        </div>
-        <button @click="toggleDark()" class="px-3 py-2 text-sm rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 flex items-center gap-2">
-          <i data-lucide="moon" class="h-4 w-4"></i> Theme
-        </button>
-        <button @click="openSettings=true" class="px-3 py-2 text-sm rounded-lg border border-slate-200/70 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900 flex items-center gap-2">
-          <i data-lucide="sliders-horizontal" class="h-4 w-4"></i> Settings
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Hero -->
-  <section id="hero" data-hero class="relative overflow-hidden min-h-[70vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-24">
-    <div class="absolute inset-0 -z-10 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 opacity-95 dark:opacity-100"></div>
-    <div class="absolute inset-0 -z-[5] pointer-events-none">
-      <div class="absolute -top-24 -left-24 h-64 w-64 bg-emerald-400/20 blur-3xl rounded-full"></div>
-      <div class="absolute top-12 right-0 h-72 w-72 bg-sky-400/20 blur-3xl rounded-full"></div>
-      <div class="absolute bottom-0 left-1/2 -translate-x-1/2 h-80 w-80 bg-purple-500/15 blur-3xl rounded-full"></div>
-    </div>
-    <canvas id="heroParticles" aria-hidden="true" class="absolute inset-0 -z-10 w-full h-full pointer-events-none"></canvas>
-    <div class="relative z-10 w-full max-w-3xl mx-auto text-center space-y-8">
-      <h1 class="sr-only">VodAct</h1>
-      <div class="inline-flex items-center justify-center">
-        <span data-hero-word aria-hidden="true" class="text-5xl md:text-7xl lg:text-8xl font-black tracking-tight uppercase leading-none drop-shadow-[0_12px_60px_rgba(59,130,246,0.45)] text-white">VodAct</span>
-      </div>
-      <p class="text-slate-200/80 text-lg sm:text-xl">
-        Fluid operations for cities that never pause. VodAct fuses telemetry, simulation, and AI oversight into a single glassy control nexus.
-      </p>
-      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-        <a href="dashboard.html" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 transition">
-          Enter Control Deck
-        </a>
-        <a href="reports.html" class="px-5 py-3 rounded-xl border border-white/20 bg-white/5 text-slate-100 hover:bg-white/15 transition">
-          Review Insights
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Dashboard (KPIs + charts) -->
-  <main id="dashboard" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-    <!-- Scenario Control -->
-    <section class="rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 shadow-glass flex flex-col gap-4 md:flex-row md:items-center" data-scenario-panel>
-      <div class="flex-1 min-w-[220px]">
-        <div class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Active Scenario</div>
-        <div class="mt-1 text-2xl font-semibold text-slate-800 dark:text-slate-100" x-text="scenarioConfig?.title ?? 'Scenario Composer'"></div>
-        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 max-w-xl" x-text="scenarioConfig?.description ?? 'Blend telemetry, operational goals, and AI orchestration profiles.'"></p>
-        <template x-if="scenarioConfig?.badges?.length">
-          <div class="mt-3 flex flex-wrap gap-2">
-            <template x-for="badge in scenarioConfig.badges" :key="badge">
-              <span class="text-[10px] tracking-wide uppercase bg-emerald-500/10 text-emerald-500 dark:text-emerald-300 border border-emerald-400/20 rounded-full px-2 py-1" x-text="badge"></span>
-            </template>
-          </div>
-        </template>
-      </div>
-
-      <div class="flex-1 w-full flex flex-col gap-3">
-        <div class="flex flex-wrap gap-2">
-          <template x-for="s in scenarios" :key="s.id">
-            <button class="px-3 py-2 rounded-lg border border-white/10 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 text-left text-sm transition hover:border-emerald-400/40 hover:shadow-md"
-              :class="scenario === s.id ? 'ring-1 ring-emerald-400/50 shadow-lg shadow-emerald-500/20 text-emerald-500 dark:text-emerald-300' : 'text-slate-600 dark:text-slate-300'"
-              @click="applyScenario(s.id)">
-              <div class="font-medium" x-text="s.label"></div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400" x-text="s.subtitle"></div>
-            </button>
-          </template>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
-          <div class="flex items-center gap-2">
-            <span class="uppercase tracking-wide">Window</span>
-            <span class="text-sm font-semibold text-slate-700 dark:text-slate-200" x-text="days + ' days'"></span>
-          </div>
-          <input type="range" min="7" max="120" step="1" class="w-40 md:w-52 accent-emerald-600" :value="days" @input="setDays($event.target.value)">
-          <button class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:border-emerald-400/40 transition text-slate-600 dark:text-slate-200"
-            data-auto-btn
-            @click="toggleAutoPlay()">
-            <span class="relative flex items-center">
-              <svg x-show="!autoPlaying" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polygon points="10 8 16 12 10 16 10 8"></polygon>
-              </svg>
-              <svg x-show="autoPlaying" x-cloak xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="10" y1="15" x2="10" y2="9"></line>
-                <line x1="14" y1="15" x2="14" y2="9"></line>
-              </svg>
-            </span>
-            <span x-text="autoPlaying ? 'Pause auto flow' : 'Auto play updates'"></span>
-          </button>
-          <button class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-white/10 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 hover:border-emerald-400/40 transition text-slate-600 dark:text-slate-200"
-            @click="cycleScenario(1)">
-            <i data-lucide="refresh-ccw" class="h-4 w-4"></i>
-            Cycle
+            Command Palette
           </button>
         </div>
       </div>
-    </section>
+    </header>
 
-    <!-- KPI Row -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <template x-for="k in kpis" :key="k.id">
-        <article class="group rounded-2xl glass border border-white/10 dark:border-slate-800 p-4 shadow-glass hover:shadow-xl transition will-change-transform" :data-kpi="k.id">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-xs text-slate-500 dark:text-slate-400" x-text="k.label"></div>
-              <div class="mt-1 text-2xl font-semibold" :class="k.accent" x-text="k.value"></div>
-            </div>
-            <i :data-lucide="k.icon" class="h-5 w-5 text-slate-400 group-hover:text-slate-300"></i>
-          </div>
-          <div class="mt-3 h-10">
-            <canvas :id="`spark_${k.id}`"></canvas>
-          </div>
-          <div class="mt-2 text-[11px] text-slate-500 dark:text-slate-400" x-text="k.meta"></div>
-        </article>
-      </template>
-    </section>
-
-    <!-- Main Charts -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <article class="rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 shadow-glass reveal">
-        <div class="flex items-center justify-between">
-          <div class="font-semibold">Flow (last <span x-text="days"></span> days)</div>
-          <button class="text-sm text-teal-500 hover:underline" @click="randomize()">Regenerate</button>
-        </div>
-        <div class="mt-1 text-xs text-slate-500 dark:text-slate-400" x-text="scenarioConfig?.flowNote ?? 'Adaptive baseline with wave-synced modulation.'"></div>
-        <div class="mt-3 h-[280px] water-wrap">
-          <canvas id="chartFlow"></canvas>
-        </div>
-      </article>
-      <article class="rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 shadow-glass reveal">
-        <div class="font-semibold">Pressure Stability</div>
-        <div class="mt-1 text-xs text-slate-500 dark:text-slate-400" x-text="scenarioConfig?.pressureNote ?? 'Hold steady near 4.2 bar with micro-ripple damping.'"></div>
-        <div class="mt-3 h-[280px] water-wrap">
-          <canvas id="chartPressure"></canvas>
-        </div>
-      </article>
-    </section>
-  </main>
-
-  <!-- Reports -->
-  <section id="reports" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-    <div class="flex items-center justify-between">
-      <h2 class="text-2xl md:text-3xl font-bold">Reports</h2>
-      <div class="rounded-xl glass border border-white/10 dark:border-slate-800 p-1 inline-flex text-sm" x-data="{tab:'monthly'}">
-        <button @click="reportsTab='monthly'" :class="reportsTab==='monthly' ? 'px-3 py-1.5 rounded-lg bg-slate-100/60 dark:bg-slate-800' : 'px-3 py-1.5 rounded-lg'">Monthly</button>
-        <button @click="reportsTab='losses'" :class="reportsTab==='losses' ? 'px-3 py-1.5 rounded-lg bg-slate-100/60 dark:bg-slate-800' : 'px-3 py-1.5 rounded-lg'">Losses</button>
-        <button @click="reportsTab='energy'" :class="reportsTab==='energy' ? 'px-3 py-1.5 rounded-lg bg-slate-100/60 dark:bg-slate-800' : 'px-3 py-1.5 rounded-lg'">Energy</button>
-      </div>
-    </div>
-    <p class="text-sm text-slate-600 dark:text-slate-300 max-w-3xl" x-text="scenarioConfig?.reports?.summary ?? 'Blend bar, doughnut, and agent telemetry depending on the active scenario to audit network balance.'"></p>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <article class="relative rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 lg:col-span-2 reveal">
-        <div class="font-semibold">Consumption by Zone</div>
-        <div class="mt-3 h-[320px] water-wrap">
-          <canvas id="chartBar"></canvas>
-        </div>
-      </article>
-      <article class="relative rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 reveal">
-        <div class="font-semibold">Loss Composition</div>
-        <div class="mt-3 h-[320px] water-wrap">
-          <canvas id="chartDonut"></canvas>
-        </div>
-      </article>
-    </div>
-
-    <article class="rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 reveal">
-      <div class="font-semibold">Summary (last 30 days)</div>
-      <div class="mt-3 overflow-x-auto">
-        <table class="min-w-full text-sm">
-          <thead class="text-left text-slate-500">
-            <tr>
-              <th class="py-2 pr-4">Metric</th>
-              <th class="py-2 pr-4">Value</th>
-              <th class="py-2 pr-4">Trend</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-white/10 dark:divide-slate-800">
-            <tr><td class="py-2 pr-4">Total Consumption</td><td class="py-2 pr-4">68,420 m³</td><td class="py-2 pr-4 text-emerald-500">-3.1%</td></tr>
-            <tr><td class="py-2 pr-4">NRW</td><td class="py-2 pr-4">19.4%</td><td class="py-2 pr-4 text-amber-400">+0.6%</td></tr>
-            <tr><td class="py-2 pr-4">Leak Events</td><td class="py-2 pr-4">12</td><td class="py-2 pr-4 text-emerald-500">-2</td></tr>
-            <tr><td class="py-2 pr-4">Energy Intensity</td><td class="py-2 pr-4">0.48 kWh/m³</td><td class="py-2 pr-4 text-emerald-500">-0.03</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </article>
-  </section>
-
-  <!-- AI Agents -->
-  <section id="agents" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-    <div class="flex items-center justify-between">
-      <h2 class="text-2xl md:text-3xl font-bold">AI Agents</h2>
-      <div class="text-sm text-slate-500 dark:text-slate-400">Toggle details to peek into decision traces.</div>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-      <template x-for="a in agents" :key="a.id">
-        <article class="rounded-2xl glass border border-white/10 dark:border-slate-800 p-5 shadow-glass hover:shadow-xl transition reveal">
-          <div class="flex items-start justify-between">
-            <div>
-              <div class="text-xs text-slate-500" x-text="a.role"></div>
-              <div class="text-lg font-semibold mt-1" x-text="a.name"></div>
-            </div>
-            <span class="text-[11px] px-2 py-1 rounded-full"
-              :class="{
-                'bg-emerald-500/10 text-emerald-400 ring-1 ring-emerald-400/30': a.status==='running',
-                'bg-amber-500/10 text-amber-400 ring-1 ring-amber-400/30': a.status==='idle',
-                'bg-rose-500/10 text-rose-400 ring-1 ring-rose-400/30': a.status==='error',
-              }"
-              x-text="a.status.toUpperCase()"></span>
-          </div>
-
-          <div class="mt-3 grid grid-cols-3 gap-3 text-center">
-            <div class="rounded-xl border border-white/10 dark:border-slate-800 p-3">
-              <div class="text-[10px] text-slate-500">Tasks</div>
-              <div class="text-xl font-semibold" x-text="a.metrics.tasks"></div>
-            </div>
-            <div class="rounded-xl border border-white/10 dark:border-slate-800 p-3">
-              <div class="text-[10px] text-slate-500">Queue</div>
-              <div class="text-xl font-semibold" x-text="a.metrics.queue"></div>
-            </div>
-            <div class="rounded-xl border border-white/10 dark:border-slate-800 p-3">
-              <div class="text-[10px] text-slate-500">Latency</div>
-              <div class="text-xl font-semibold"><span x-text="a.metrics.latency"></span> ms</div>
-            </div>
-          </div>
-
-          <div class="mt-3 text-xs text-slate-500">Next: <span class="font-medium" x-text="a.next"></span></div>
-
-          <!-- Agent controls -->
-          <div class="mt-3 grid grid-cols-3 gap-2 text-xs">
-            <div class="rounded-lg border border-white/10 dark:border-slate-800 p-2 text-left">
-              <div class="text-[10px] text-slate-500 mb-1">Mode</div>
-              <div class="inline-flex rounded-md overflow-hidden border border-white/10 dark:border-slate-800">
-                <button :class="a.config.mode==='auto' ? 'px-2 py-1 bg-slate-100/60 dark:bg-slate-800' : 'px-2 py-1'" @click="setAgentMode(a,'auto')">Auto</button>
-                <button :class="a.config.mode==='manual' ? 'px-2 py-1 bg-slate-100/60 dark:bg-slate-800' : 'px-2 py-1'" @click="setAgentMode(a,'manual')">Manual</button>
+    <main class="relative z-10">
+      <section id="hero" class="relative">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8 pt-20 pb-24">
+          <div class="grid lg:grid-cols-[1.2fr_0.8fr] gap-12 items-center">
+            <div class="space-y-8">
+              <div class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-foam/80">
+                <span class="h-1.5 w-1.5 rounded-full bg-limepulse animate-pulse"></span>
+                Aquarius command surface
+              </div>
+              <div>
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight text-white">Orchestrate every agent, incident, and customer touchpoint in one flow state.</h1>
+                <p class="mt-6 text-lg text-slate-200/80 max-w-2xl">AquaFlow’s multi-agent interface fuses sensor telemetry, automated triage, optimization, and customer comms into a synchronized mission console. Built on a resilient message bus with human-in-the-loop guardrails.</p>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <a href="#overview" class="px-5 py-3 rounded-xl bg-gradient-to-r from-zima to-tide text-midnight font-semibold shadow-lg shadow-blue-900/50 hover:shadow-blue-900/70 transition">View System Overview</a>
+                <a href="#agents" class="px-5 py-3 rounded-xl border border-white/20 text-slate-100 hover:border-foam/60 transition">Inspect Agents</a>
+              </div>
+              <div class="grid sm:grid-cols-3 gap-4">
+                <div class="glass rounded-xl p-4">
+                  <div class="text-xs uppercase tracking-wide text-slate-200/70">Last 24h Throughput</div>
+                  <div class="mt-2 flex items-baseline gap-2 text-2xl font-semibold text-foam">94.8<span class="text-sm font-medium text-slate-200/70">ML/day</span></div>
+                  <div class="text-xs text-slate-300/60">City demand +2.1% vs 7-day average</div>
+                </div>
+                <div class="glass rounded-xl p-4">
+                  <div class="text-xs uppercase tracking-wide text-slate-200/70">Non-Revenue Water</div>
+                  <div class="mt-2 flex items-baseline gap-2 text-2xl font-semibold text-limepulse">8.6<span class="text-sm font-medium text-slate-200/70">%</span></div>
+                  <div class="text-xs text-slate-300/60">Down 0.4 pts since midnight interventions</div>
+                </div>
+                <div class="glass rounded-xl p-4">
+                  <div class="text-xs uppercase tracking-wide text-slate-200/70">Critical Alerts Online</div>
+                  <div class="mt-2 flex items-baseline gap-2 text-2xl font-semibold text-coral">3<span class="text-sm font-medium text-slate-200/70">active</span></div>
+                  <div class="text-xs text-slate-300/60">All acknowledged within SLA &lt; 4 min</div>
+                </div>
               </div>
             </div>
-            <div class="rounded-lg border border-white/10 dark:border-slate-800 p-2 text-left">
-              <div class="text-[10px] text-slate-500 mb-1">Priority</div>
-              <input type="range" min="1" max="5" :value="a.config.priority" @input="setAgentPriority(a, $event.target.value)" class="w-full accent-emerald-600" />
-              <div class="text-[10px] mt-1">P<span x-text="a.config.priority"></span></div>
+            <div class="glass rounded-2xl p-6 shadow-depth border border-white/10 space-y-6">
+              <h2 class="text-sm uppercase tracking-[0.3em] text-slate-200/60">Health pulse</h2>
+              <div class="space-y-4">
+                <template x-for="metric in healthMetrics" :key="metric.label">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm text-slate-100" x-text="metric.label"></p>
+                      <p class="text-xs text-slate-300/70" x-text="metric.caption"></p>
+                    </div>
+                    <div class="text-right">
+                      <p class="text-lg font-semibold text-foam" x-text="metric.value"></p>
+                      <p class="text-xs" :class="metric.trend.startsWith('+') ? 'text-limepulse' : 'text-coral'" x-text="metric.trend"></p>
+                    </div>
+                  </div>
+                </template>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="glass-light rounded-xl p-3 border border-white/10">
+                  <p class="text-slate-200/70">Next planned action</p>
+                  <p class="mt-1 text-sm font-semibold text-foam">Dry-run pressure plan p-042</p>
+                  <p class="text-[11px] text-slate-300/60 mt-1">Awaiting supervisor approval (high impact)</p>
+                </div>
+                <div class="glass-light rounded-xl p-3 border border-white/10">
+                  <p class="text-slate-200/70">Sandbox</p>
+                  <p class="mt-1 text-sm font-semibold" :class="isSandbox ? 'text-limepulse' : 'text-coral'" x-text="isSandbox ? 'Enabled' : 'Production'">Sandbox</p>
+                  <button class="mt-2 inline-flex items-center gap-2 px-2 py-1 text-[11px] rounded-lg border border-white/10 text-slate-200/70 hover:border-foam/60" @click="toggleSandbox()">
+                    <i data-lucide="toggle-left" class="h-3.5 w-3.5"></i>
+                    Switch
+                  </button>
+                </div>
+              </div>
             </div>
-            <div class="rounded-lg border border-white/10 dark:border-slate-800 p-2 text-left">
-              <div class="text-[10px] text-slate-500 mb-1">Zone</div>
-              <select class="w-full bg-transparent" @change="setAgentZone(a,$event.target.value)">
-                <option>All</option>
-                <option>Zone A</option>
-                <option>Zone B</option>
-                <option>Zone C</option>
-                <option>Zone D</option>
-                <option>District 3</option>
+          </div>
+        </div>
+      </section>
+
+      <section id="overview" class="py-16">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8 space-y-12">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <h2 class="section-title text-3xl font-bold"><span>Overview</span> – 24h system narrative</h2>
+            <div class="flex items-center gap-3 text-sm">
+              <span class="status-pill px-3 py-1 rounded-full" data-status="healthy">Network Healthy</span>
+              <span class="status-pill px-3 py-1 rounded-full" data-status="caution">3 advisories</span>
+            </div>
+          </div>
+          <div class="grid lg:grid-cols-[1.2fr_0.8fr] gap-10">
+            <div class="space-y-4">
+              <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <template x-for="card in overview.metrics" :key="card.label">
+                  <div class="metric-card glass rounded-2xl p-5 transition border border-transparent">
+                    <div class="flex items-center justify-between text-xs uppercase tracking-wide text-slate-200/70">
+                      <span x-text="card.label"></span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px]" :class="card.delta.startsWith('+') ? 'bg-limepulse/20 text-limepulse' : 'bg-coral/20 text-coral'" x-text="card.delta"></span>
+                    </div>
+                    <div class="mt-4">
+                      <p class="text-2xl font-semibold text-white" x-text="card.value"></p>
+                      <p class="text-xs text-slate-300/70 mt-1" x-text="card.detail"></p>
+                    </div>
+                  </div>
+                </template>
+              </div>
+              <div class="glass rounded-2xl border border-white/10 p-6">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm uppercase tracking-[0.3em] text-slate-200/60">Past 24h</h3>
+                  <div class="text-xs text-slate-200/60">All times local (UTC+1)</div>
+                </div>
+                <ol class="mt-6 space-y-4">
+                  <template x-for="event in timeline" :key="event.time">
+                    <li class="relative pl-8">
+                      <span class="absolute left-0 top-2 h-3 w-3 rounded-full" :class="event.type==='leak' ? 'bg-coral' : event.type==='optimization' ? 'bg-limepulse' : 'bg-foam'"></span>
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-sm font-semibold text-white" x-text="event.title"></p>
+                        <span class="text-xs text-slate-300/70" x-text="event.time"></span>
+                      </div>
+                      <p class="text-xs text-slate-200/70" x-text="event.description"></p>
+                      <p class="text-[11px] text-foam/70" x-text="event.change"></p>
+                    </li>
+                  </template>
+                </ol>
+              </div>
+            </div>
+            <div class="space-y-6">
+              <div class="glass rounded-2xl p-6 border border-white/10 shadow-depth">
+                <h3 class="text-sm uppercase tracking-[0.3em] text-slate-200/60">Health heatmap</h3>
+                <div class="mt-4 grid grid-cols-2 gap-4 text-sm">
+                  <template x-for="h in overview.health" :key="h.label">
+                    <div class="glass-light rounded-xl p-4 border border-white/10">
+                      <p class="text-slate-200/70" x-text="h.label"></p>
+                      <p class="mt-1 text-lg font-semibold text-foam" x-text="h.value"></p>
+                      <p class="text-xs" :class="h.trend.startsWith('+') ? 'text-limepulse' : 'text-coral'" x-text="h.trend"></p>
+                    </div>
+                  </template>
+                </div>
+                <p class="mt-5 text-[11px] text-slate-300/70">Metrics pulled from orchestrator heartbeat every 15s; click any tile in command palette for raw Prometheus feed.</p>
+              </div>
+              <div class="glass rounded-2xl p-6 border border-white/10">
+                <h3 class="text-sm uppercase tracking-[0.3em] text-slate-200/60">Top priorities</h3>
+                <ul class="mt-4 space-y-4 text-sm">
+                  <template x-for="item in priorities" :key="item.title">
+                    <li class="flex items-start gap-3">
+                      <span class="mt-1 h-2 w-2 rounded-full" :class="item.severity==='high' ? 'bg-coral' : item.severity==='medium' ? 'bg-amber-300' : 'bg-limepulse'"></span>
+                      <div>
+                        <p class="font-semibold text-white" x-text="item.title"></p>
+                        <p class="text-xs text-slate-200/70" x-text="item.detail"></p>
+                      </div>
+                    </li>
+                  </template>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="live-feed" class="py-16 bg-slateheart/70 border-y border-white/5">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8 space-y-10">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <h2 class="section-title text-3xl font-bold"><span>Live Feed</span> – Message bus projection</h2>
+            <div class="flex flex-wrap items-center gap-3 text-sm">
+              <div class="relative">
+                <input type="text" x-model="feedFilters.search" placeholder="Search stream" class="bg-ink/70 border border-white/15 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-foam/70" />
+                <i data-lucide="search" class="h-4 w-4 absolute right-3 top-2.5 text-slate-200/50"></i>
+              </div>
+              <select x-model="feedFilters.type" class="bg-ink/70 border border-white/15 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-foam/70">
+                <template x-for="type in feedTypes" :key="type">
+                  <option :value="type" x-text="type === 'all' ? 'All types' : type"></option>
+                </template>
               </select>
+              <button class="px-3 py-2 text-xs rounded-lg border border-white/15 hover:border-foam/60" @click="pauseFeed = !pauseFeed">
+                <span x-text="pauseFeed ? 'Resume stream' : 'Pause stream'"></span>
+              </button>
             </div>
           </div>
-
-          <div class="mt-4 flex items-center gap-2">
-            <button class="rounded-lg px-3 py-1.5 text-xs border border-white/10 dark:border-slate-800 glass hover:bg-white/70 dark:hover:bg-slate-900/70" @click="runAgentNow(a)">
-              <i data-lucide="play" class="h-4 w-4"></i>
-            </button>
-            <button class="rounded-lg px-3 py-1.5 text-xs border border-white/10 dark:border-slate-800 glass hover:bg-white/70 dark:hover:bg-slate-900/70" @click="toggleAgent(a)" x-text="a.status==='running'?'Pause':'Start'"></button>
-            <label class="inline-flex items-center gap-1 text-[11px]"><input type="checkbox" class="accent-emerald-600" :checked="a.config.alerts" @change="a.config.alerts=$event.target.checked"> Alerts</label>
-            <button class="rounded-lg px-3 py-1.5 text-xs border border-white/10 dark:border-slate-800 glass hover:bg-white/70 dark:hover:bg-slate-900/70" @click="a.open=!a.open">Details</button>
+          <div class="glass rounded-2xl border border-white/10">
+            <div class="overflow-hidden">
+              <table class="w-full text-sm">
+                <thead class="bg-white/5 text-xs uppercase tracking-wide text-slate-200/60">
+                  <tr>
+                    <th class="px-5 py-3 text-left">Time</th>
+                    <th class="px-5 py-3 text-left">Type</th>
+                    <th class="px-5 py-3 text-left">Message</th>
+                    <th class="px-5 py-3 text-left">Entity</th>
+                    <th class="px-5 py-3 text-left">Severity</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="item in filteredFeed()" :key="item.id">
+                    <tr class="border-t border-white/5 hover:bg-ink/60">
+                      <td class="px-5 py-3 whitespace-nowrap text-slate-200/70" x-text="formatTime(item.timestamp)"></td>
+                      <td class="px-5 py-3 whitespace-nowrap">
+                        <span class="px-2 py-1 text-[11px] rounded-full bg-white/10 text-slate-100" x-text="item.type"></span>
+                      </td>
+                      <td class="px-5 py-3 text-slate-100" x-text="item.message"></td>
+                      <td class="px-5 py-3 text-slate-200/70" x-text="item.entity"></td>
+                      <td class="px-5 py-3 whitespace-nowrap">
+                        <span class="px-2 py-1 text-[11px] rounded-full" :class="item.severity==='high' ? 'bg-coral/30 text-coral' : item.severity==='medium' ? 'bg-amber-300/20 text-amber-200' : 'bg-limepulse/20 text-limepulse'" x-text="item.severity"></span>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
           </div>
+        </div>
+      </section>
 
-          <div x-show="a.open" x-transition.opacity class="mt-4 text-sm rounded-xl border border-white/10 dark:border-slate-800 p-4 bg-white/50 dark:bg-slate-900/40">
-            <div class="font-medium mb-1">Recent Trace</div>
-            <template x-if="a.trace.length===0">
-              <ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-300">
-                <li>Evaluated leak heuristic on Zone C (score=0.72)</li>
-                <li>Reprioritized job queue based on SLA risk</li>
-                <li>Checked sensor health heartbeat window (offline &gt; 10m)</li>
-                <li>Pressure guard: thresholds at 3.8–4.6 bar (if &lt; 3.8 then alert)</li>
-              </ul>
+      <section id="incidents" class="py-16">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8 space-y-12">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <h2 class="section-title text-3xl font-bold"><span>Incidents</span> – Correlation-first triage</h2>
+            <div class="text-sm text-slate-200/70">Showing <span x-text="incidents.length"></span> open groups • SLA acknowledgement median 3m 42s</div>
+          </div>
+          <div class="grid lg:grid-cols-3 gap-6">
+            <template x-for="incident in incidents" :key="incident.id">
+              <article class="glass rounded-2xl p-6 border border-white/10 shadow-lg shadow-blue-900/30 space-y-4">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <p class="text-xs uppercase tracking-[0.3em] text-slate-200/60" x-text="incident.id"></p>
+                    <h3 class="mt-2 text-lg font-semibold text-white" x-text="incident.title"></h3>
+                  </div>
+                  <span class="px-3 py-1 text-xs rounded-full" :class="incident.severity==='critical' ? 'bg-coral/20 text-coral' : incident.severity==='high' ? 'bg-amber-300/20 text-amber-200' : 'bg-limepulse/20 text-limepulse'" x-text="incident.severity"></span>
+                </div>
+                <p class="text-sm text-slate-200/70" x-text="incident.summary"></p>
+                <div class="text-xs text-slate-200/60 space-y-1">
+                  <p><strong class="text-slate-100">Opened:</strong> <span x-text="formatRelative(incident.opened)"></span></p>
+                  <p><strong class="text-slate-100">Sensors:</strong> <span x-text="incident.sensors.join(', ')"></span></p>
+                  <p><strong class="text-slate-100">Loss rate:</strong> <span x-text="incident.loss"></span> | <strong>Prob:</strong> <span x-text="incident.probability"></span></p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                  <template x-for="action in incident.actions" :key="action.label">
+                    <button class="px-3 py-1.5 rounded-lg border border-white/10 hover:border-foam/60 transition" x-text="action.label"></button>
+                  </template>
+                </div>
+              </article>
             </template>
-            <ul class="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-300" x-show="a.trace.length>0">
-              <template x-for="t in a.trace" :key="t"><li x-text="t"></li></template>
-            </ul>
-          </div>
-        </article>
-      </template>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="relative border-t border-white/10 dark:border-slate-800/80 glass">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-between">
-      <div class="text-xs text-slate-500">© <span x-text="new Date().getFullYear()"></span> AquaFlow Nexus · Crafted with care.</div>
-      <button @click="scrollToId('hero')" class="px-3 py-2 text-sm rounded-lg border border-white/10 dark:border-slate-800 glass hover:bg-white/70 dark:hover:bg-slate-900/70 inline-flex items-center gap-2">
-        <i data-lucide="arrow-up" class="h-4 w-4"></i> Back to top
-      </button>
-    </div>
-  </footer>
-
-  <!-- Settings Modal -->
-  <div x-show="openSettings" x-transition.opacity class="fixed inset-0 z-[60] bg-slate-900/50"></div>
-  <div x-show="openSettings" x-transition class="fixed inset-0 z-[70] grid place-items-center p-4">
-    <div @click.outside="openSettings=false" class="w-full max-w-lg rounded-2xl glass border border-white/10 dark:border-slate-800 p-6 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <div class="text-lg font-semibold">Settings</div>
-        <button @click="openSettings=false" class="rounded-lg p-2 hover:bg-white/60 dark:hover:bg-slate-800/60"><i data-lucide="x" class="h-4 w-4"></i></button>
-      </div>
-      <div class="mt-4 space-y-4 text-sm">
-        <div>
-          <div class="text-slate-500 mb-1">Theme</div>
-          <div class="flex items-center gap-2">
-            <button class="px-3 py-2 rounded-lg border border-white/10 dark:border-slate-800 glass" @click="setLight()">Light</button>
-            <button class="px-3 py-2 rounded-lg border border-white/10 dark:border-slate-800 glass" @click="setDark()">Dark</button>
           </div>
         </div>
-        <div>
-          <div class="text-slate-500 mb-1">Notifications</div>
-          <label class="flex items-center gap-2"><input type="checkbox" class="accent-emerald-600" checked /> Pressure &lt; 3.8 bar for 5m</label>
-          <label class="flex items-center gap-2"><input type="checkbox" class="accent-emerald-600" checked /> Leak probability &gt; 0.7</label>
-          <label class="flex items-center gap-2"><input type="checkbox" class="accent-emerald-600" /> Sensor offline &gt; 10m</label>
+      </section>
+
+      <section id="network" class="py-16 bg-slateheart/70 border-y border-white/5">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8 space-y-10">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <h2 class="section-title text-3xl font-bold"><span>Network</span> – Zone telemetry</h2>
+            <p class="text-sm text-slate-200/70">Hover for quality score &amp; last anomaly signature</p>
+          </div>
+          <div class="grid lg:grid-cols-[1.1fr_0.9fr] gap-10">
+            <div class="glass rounded-2xl border border-white/10 overflow-hidden">
+              <table class="min-w-full text-sm">
+                <thead class="bg-white/5 text-xs uppercase text-slate-200/60">
+                  <tr>
+                    <th class="px-5 py-3 text-left">Zone</th>
+                    <th class="px-5 py-3 text-left">Demand</th>
+                    <th class="px-5 py-3 text-left">Pressure</th>
+                    <th class="px-5 py-3 text-left">NRW</th>
+                    <th class="px-5 py-3 text-left">Quality</th>
+                    <th class="px-5 py-3 text-left">Last anomaly</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="zone in network.zones" :key="zone.name">
+                    <tr class="border-t border-white/5 hover:bg-ink/60">
+                      <td class="px-5 py-3 text-white" x-text="zone.name"></td>
+                      <td class="px-5 py-3 text-slate-200/70" x-text="zone.demand"></td>
+                      <td class="px-5 py-3 text-slate-200/70" x-text="zone.pressure"></td>
+                      <td class="px-5 py-3 text-slate-200/70" x-text="zone.nrw"></td>
+                      <td class="px-5 py-3 text-slate-200/70" x-text="zone.quality"></td>
+                      <td class="px-5 py-3 text-slate-200/70" x-text="zone.lastAnomaly"></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+            <div class="space-y-5">
+              <div class="glass rounded-2xl p-6 border border-white/10">
+                <h3 class="text-sm uppercase tracking-[0.3em] text-slate-200/60">Leak halos</h3>
+                <ul class="mt-4 space-y-3 text-sm">
+                  <template x-for="halo in network.halos" :key="halo.zone">
+                    <li class="flex items-start gap-3">
+                      <span class="mt-1 h-2.5 w-2.5 rounded-full bg-coral"></span>
+                      <div>
+                        <p class="font-semibold text-white"><span x-text="halo.zone"></span> • <span x-text="halo.confidence"></span> confidence</p>
+                        <p class="text-xs text-slate-200/70" x-text="halo.detail"></p>
+                      </div>
+                    </li>
+                  </template>
+                </ul>
+              </div>
+              <div class="glass rounded-2xl p-6 border border-white/10">
+                <h3 class="text-sm uppercase tracking-[0.3em] text-slate-200/60">Sensor drill-down</h3>
+                <p class="text-xs text-slate-200/70">Select a node in the map to load 48h trend. Latest highlight:</p>
+                <div class="mt-4 space-y-2 text-sm">
+                  <template x-for="sensor in network.featuredSensors" :key="sensor.id">
+                    <div class="glass-light rounded-xl p-4 border border-white/10">
+                      <div class="flex items-center justify-between">
+                        <p class="font-semibold text-white" x-text="sensor.id"></p>
+                        <span class="text-xs px-2 py-0.5 rounded-full" :class="sensor.status==='stable' ? 'bg-limepulse/20 text-limepulse' : 'bg-amber-300/20 text-amber-200'" x-text="sensor.status"></span>
+                      </div>
+                      <p class="text-xs text-slate-200/70" x-text="sensor.detail"></p>
+                      <p class="text-[11px] text-foam/70" x-text="sensor.last"></p>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pressure-lab" class="py-16 relative overflow-hidden">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8">
+          <div class="relative rounded-[2rem] border border-white/10 grid-veil p-10">
+            <div class="nebula"></div>
+            <div class="relative grid lg:grid-cols-[0.9fr_1.1fr] gap-12">
+              <div class="space-y-8">
+                <div class="flex flex-wrap items-center gap-3">
+                  <span class="badge-chip"><i data-lucide="activity" class="h-3.5 w-3.5"></i>Hydraulic lab</span>
+                  <span class="badge-chip" :class="pressureLab.state==='increasing' ? 'border-limepulse/70 text-limepulse' : 'border-white/20 text-foam'" x-text="pressureLab.state==='increasing' ? 'Simulating' : 'Idle'"></span>
+                </div>
+                <div>
+                  <h2 class="text-3xl font-bold leading-tight text-white">Pressure orchestration sandbox</h2>
+                  <p class="mt-4 text-sm text-slate-200/75 max-w-xl">Spin up a live hydraulic model to preview how district valves respond before touching production. Watch the pipe core heat up, flow accelerate, and protection logic kick in if thresholds are crossed.</p>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4 text-sm">
+                  <div class="glass-light rounded-xl p-4 border border-white/10">
+                    <p class="text-xs uppercase tracking-[0.28em] text-slate-200/60">Baseline</p>
+                    <p class="mt-2 text-2xl font-semibold text-foam" x-text="pressureLab.baseline.toFixed(1) + ' bar'"></p>
+                    <p class="text-[11px] text-slate-300/60">Before optimisation window</p>
+                  </div>
+                  <div class="glass-light rounded-xl p-4 border border-white/10">
+                    <p class="text-xs uppercase tracking-[0.28em] text-slate-200/60">Target</p>
+                    <p class="mt-2 text-2xl font-semibold text-limepulse" x-text="pressureLab.target.toFixed(1) + ' bar'"></p>
+                    <p class="text-[11px] text-slate-300/60">Keeps Metro Rail in SLA</p>
+                  </div>
+                  <div class="glass-light rounded-xl p-4 border border-white/10">
+                    <p class="text-xs uppercase tracking-[0.28em] text-slate-200/60">Live simulated</p>
+                    <div class="mt-2 flex items-baseline gap-2">
+                      <span class="text-2xl font-semibold text-white" x-text="pressureLab.current.toFixed(2) + ' bar'"></span>
+                      <span class="text-xs px-2 py-0.5 rounded-full bg-white/10" x-text="pressureLab.trend"></span>
+                    </div>
+                    <div class="mt-3 h-2 rounded-full bg-white/10 overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-limepulse to-coral transition-all duration-500" :style="{ width: pressureLabProgress() + '%' }"></div>
+                    </div>
+                  </div>
+                  <div class="glass-light rounded-xl p-4 border border-white/10">
+                    <p class="text-xs uppercase tracking-[0.28em] text-slate-200/60">Flow &amp; sensors</p>
+                    <p class="mt-2 text-lg font-semibold text-foam" x-text="pressureLab.flow"></p>
+                    <p class="text-[11px] text-slate-300/60" x-text="pressureLab.telemetry"></p>
+                  </div>
+                </div>
+                <div class="space-y-3">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <button class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-limepulse via-foam to-zima text-midnight font-semibold shadow-lg shadow-blue-900/40 hover:shadow-blue-800/60 transition" data-simulate-pressure @click="simulatePressure()">
+                      <i data-lucide="thermometer-sun" class="h-4 w-4"></i>
+                      Simulate pressure increase
+                    </button>
+                    <div class="inline-flex items-center gap-1 bg-white/5 rounded-full p-1 border border-white/10">
+                      <button class="px-3 py-1.5 rounded-full text-[0.7rem] uppercase tracking-[0.18em] transition border" :class="pressureLab.mode==='water' ? 'bg-zima/30 border-foam/60 text-foam shadow-[0_0_18px_rgba(28,107,242,0.45)]' : 'border-transparent text-slate-200/70 hover:border-white/20'" @click="setPressureMode('water')">
+                        Water view
+                      </button>
+                      <button class="px-3 py-1.5 rounded-full text-[0.7rem] uppercase tracking-[0.18em] transition border" :class="pressureLab.mode==='thermal' ? 'bg-coral/30 border-coral/60 text-coral shadow-[0_0_18px_rgba(255,136,112,0.45)]' : 'border-transparent text-slate-200/70 hover:border-white/20'" @click="setPressureMode('thermal')">
+                        Thermal view
+                      </button>
+                    </div>
+                    <span class="badge-chip" :class="pressureLab.pumpActive ? 'border-limepulse/60 text-limepulse' : 'border-white/20 text-foam'" x-text="pressureLab.pumpState"></span>
+                  </div>
+                  <p class="text-xs text-slate-200/70 max-w-xl" x-text="pressureLab.note"></p>
+                </div>
+              </div>
+              <div class="relative">
+                <div class="pipe-scene" id="pressure-sim">
+                  <div class="pipe-overlay">
+                    <div class="flex flex-col gap-1">
+                      <span>District 3 main</span>
+                      <span x-text="pressureLab.mode === 'thermal' ? 'Thermal overlay' : 'Hydraulic view'"></span>
+                    </div>
+                    <div class="flex flex-col items-end gap-1">
+                      <span x-text="pressureLab.current.toFixed(2) + ' bar'"></span>
+                      <span x-text="pressureLab.pumpState"></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 grid grid-cols-3 gap-3 text-xs text-slate-200/70">
+                  <template x-for="insight in pressureLab.insights" :key="insight.label">
+                    <div class="glass-light rounded-xl p-3 border border-white/10">
+                      <p class="uppercase tracking-[0.2em] text-[10px] text-slate-200/60" x-text="insight.label"></p>
+                      <p class="mt-1 text-sm font-semibold text-white" x-text="insight.value"></p>
+                      <p class="text-[11px] text-slate-300/60" x-text="insight.detail"></p>
+                    </div>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="agents" class="py-16">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8 space-y-10">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <h2 class="section-title text-3xl font-bold"><span>Agents</span> – Capability-driven control</h2>
+            <p class="text-sm text-slate-200/70">Last heartbeat <span x-text="agentHeartbeat"></span>; all six agents online.</p>
+          </div>
+          <div class="grid lg:grid-cols-3 gap-6">
+            <template x-for="agent in agents" :key="agent.id">
+              <article class="glass rounded-2xl p-6 border border-white/10 space-y-4 shadow-lg shadow-blue-900/30">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <p class="text-xs uppercase tracking-[0.3em] text-slate-200/60" x-text="agent.id"></p>
+                    <h3 class="mt-2 text-lg font-semibold text-white" x-text="agent.name"></h3>
+                    <p class="text-xs text-slate-200/70" x-text="agent.role"></p>
+                  </div>
+                  <span class="px-3 py-1 text-xs rounded-full" :class="agent.status==='running' ? 'bg-limepulse/20 text-limepulse' : agent.status==='degraded' ? 'bg-amber-300/20 text-amber-200' : 'bg-coral/20 text-coral'" x-text="agent.status"></span>
+                </div>
+                <div class="grid grid-cols-3 gap-3 text-xs text-slate-200/70">
+                  <div>
+                    <p class="text-[11px] uppercase tracking-wide">Uptime</p>
+                    <p class="text-sm font-semibold text-white" x-text="agent.uptime"></p>
+                  </div>
+                  <div>
+                    <p class="text-[11px] uppercase tracking-wide">Tasks closed</p>
+                    <p class="text-sm font-semibold text-white" x-text="agent.tasksClosed"></p>
+                  </div>
+                  <div>
+                    <p class="text-[11px] uppercase tracking-wide">Queue</p>
+                    <p class="text-sm font-semibold text-white" x-text="agent.queue"></p>
+                  </div>
+                </div>
+                <div class="glass-light rounded-xl p-4 border border-white/10 text-xs">
+                  <p class="text-slate-200/70">Next action</p>
+                  <p class="mt-1 text-sm font-semibold text-foam" x-text="agent.next"></p>
+                  <p class="text-[11px] text-slate-300/60 mt-1" x-text="agent.guardrail"></p>
+                </div>
+                <div class="space-y-2 text-xs">
+                  <p class="text-slate-200/70">Capabilities</p>
+                  <div class="flex flex-wrap gap-2">
+                    <template x-for="cap in agent.capabilities" :key="cap">
+                      <span class="px-3 py-1 rounded-lg bg-white/10 text-slate-100" x-text="cap"></span>
+                    </template>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                  <template x-for="action in agent.actions" :key="action.label">
+                    <button class="px-3 py-1.5 rounded-lg border border-white/10 hover:border-foam/60 transition" x-text="action.label"></button>
+                  </template>
+                </div>
+              </article>
+            </template>
+          </div>
+        </div>
+      </section>
+
+      <section id="optimize" class="py-16 bg-slateheart/70 border-y border-white/5">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8 space-y-10">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <h2 class="section-title text-3xl font-bold"><span>Optimize</span> – Plans &amp; dry-runs</h2>
+            <p class="text-sm text-slate-200/70">Dry-run required for high impact. Energy delta computed vs baseline.</p>
+          </div>
+          <div class="grid lg:grid-cols-2 gap-6">
+            <template x-for="plan in optimizations" :key="plan.id">
+              <article class="glass rounded-2xl p-6 border border-white/10 space-y-4 shadow-lg shadow-blue-900/30">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <p class="text-xs uppercase tracking-[0.3em] text-slate-200/60" x-text="plan.id"></p>
+                    <h3 class="mt-2 text-lg font-semibold text-white" x-text="plan.title"></h3>
+                    <p class="text-xs text-slate-200/70" x-text="plan.scope"></p>
+                  </div>
+                  <span class="px-3 py-1 text-xs rounded-full" :class="plan.status==='awaiting_approval' ? 'bg-amber-300/20 text-amber-200' : plan.status==='queued' ? 'bg-foam/20 text-foam' : 'bg-limepulse/20 text-limepulse'" x-text="plan.status.replace('_',' ')"></span>
+                </div>
+                <ul class="text-xs text-slate-200/70 space-y-1">
+                  <li><strong class="text-slate-100">Projected NRW:</strong> <span x-text="plan.nrw"></span></li>
+                  <li><strong class="text-slate-100">Energy delta:</strong> <span x-text="plan.energy"></span></li>
+                  <li><strong class="text-slate-100">SLA impact:</strong> <span x-text="plan.sla"></span></li>
+                </ul>
+                <p class="text-xs text-slate-300/60" x-text="plan.detail"></p>
+                <div class="flex items-center justify-between text-xs text-slate-200/60">
+                  <span x-text="'Submitted ' + formatRelative(plan.submitted)"></span>
+                  <span x-text="plan.author"></span>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                  <template x-for="action in plan.actions" :key="action">
+                    <button class="px-3 py-1.5 rounded-lg border border-white/10 hover:border-foam/60 transition" x-text="action"></button>
+                  </template>
+                </div>
+              </article>
+            </template>
+          </div>
+        </div>
+      </section>
+
+      <section id="reports" class="py-16">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8 space-y-10">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <h2 class="section-title text-3xl font-bold"><span>Reports</span> – Compliance &amp; performance</h2>
+            <p class="text-sm text-slate-200/70">Schedules backed by orchestrator tasks • Diff cards stored for audit 18 months</p>
+          </div>
+          <div class="grid lg:grid-cols-[1.1fr_0.9fr] gap-8">
+            <div class="glass rounded-2xl p-6 border border-white/10 space-y-4">
+              <h3 class="text-sm uppercase tracking-[0.3em] text-slate-200/60">Scheduled runs</h3>
+              <ul class="space-y-4 text-sm">
+                <template x-for="report in reports.scheduled" :key="report.name">
+                  <li class="glass-light rounded-xl p-4 border border-white/10">
+                    <div class="flex items-start justify-between">
+                      <div>
+                        <p class="font-semibold text-white" x-text="report.name"></p>
+                        <p class="text-xs text-slate-200/70" x-text="report.detail"></p>
+                      </div>
+                      <span class="text-xs text-foam" x-text="report.schedule"></span>
+                    </div>
+                    <p class="mt-3 text-xs text-slate-300/60" x-text="report.delivery"></p>
+                    <div class="mt-3 flex flex-wrap gap-2 text-xs">
+                      <button class="px-3 py-1.5 rounded-lg border border-white/10 hover:border-foam/60 transition">Run now</button>
+                      <button class="px-3 py-1.5 rounded-lg border border-white/10 hover:border-foam/60 transition">Share link</button>
+                    </div>
+                  </li>
+                </template>
+              </ul>
+            </div>
+            <div class="glass rounded-2xl p-6 border border-white/10 space-y-4">
+              <h3 class="text-sm uppercase tracking-[0.3em] text-slate-200/60">Recent output</h3>
+              <ul class="space-y-4 text-sm">
+                <template x-for="item in reports.history" :key="item.name">
+                  <li class="glass-light rounded-xl p-4 border border-white/10">
+                    <div class="flex items-start justify-between">
+                      <div>
+                        <p class="font-semibold text-white" x-text="item.name"></p>
+                        <p class="text-xs text-slate-200/70" x-text="item.summary"></p>
+                      </div>
+                      <span class="text-xs text-foam" x-text="formatRelative(item.completed)"></span>
+                    </div>
+                    <div class="mt-3 flex flex-wrap gap-2 text-xs">
+                      <button class="px-3 py-1.5 rounded-lg border border-white/10 hover:border-foam/60 transition">Download PDF</button>
+                      <button class="px-3 py-1.5 rounded-lg border border-white/10 hover:border-foam/60 transition">View diff</button>
+                    </div>
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="customers" class="py-16 bg-slateheart/70 border-y border-white/5">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8 space-y-10">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <h2 class="section-title text-3xl font-bold"><span>Customers</span> – Agent inbox &amp; status</h2>
+            <p class="text-sm text-slate-200/70">Customer Agent ensures proactive comms • All outbound drafts require confirmation.</p>
+          </div>
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div class="glass rounded-2xl border border-white/10 overflow-hidden">
+              <table class="min-w-full text-sm">
+                <thead class="bg-white/5 text-xs uppercase text-slate-200/60">
+                  <tr>
+                    <th class="px-5 py-3 text-left">Customer</th>
+                    <th class="px-5 py-3 text-left">Zone</th>
+                    <th class="px-5 py-3 text-left">Sensors</th>
+                    <th class="px-5 py-3 text-left">Alerts</th>
+                    <th class="px-5 py-3 text-left">Last contact</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="customer in customers" :key="customer.name">
+                    <tr class="border-t border-white/5 hover:bg-ink/60">
+                      <td class="px-5 py-3 text-white" x-text="customer.name"></td>
+                      <td class="px-5 py-3 text-slate-200/70" x-text="customer.zone"></td>
+                      <td class="px-5 py-3 text-slate-200/70" x-text="customer.sensors"></td>
+                      <td class="px-5 py-3">
+                        <span class="px-2 py-1 text-[11px] rounded-full" :class="customer.alerts === 0 ? 'bg-limepulse/20 text-limepulse' : customer.alerts === 1 ? 'bg-amber-300/20 text-amber-200' : 'bg-coral/20 text-coral'" x-text="customer.alerts + ' active'"></span>
+                      </td>
+                      <td class="px-5 py-3 text-slate-200/70" x-text="formatRelative(customer.lastContact)"></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+            <div class="glass rounded-2xl p-6 border border-white/10 space-y-4">
+              <h3 class="text-sm uppercase tracking-[0.3em] text-slate-200/60">Assistant queue</h3>
+              <ul class="space-y-3 text-sm">
+                <template x-for="draft in customerDrafts" :key="draft.id">
+                  <li class="glass-light rounded-xl p-4 border border-white/10">
+                    <div class="flex items-start justify-between">
+                      <div>
+                        <p class="font-semibold text-white" x-text="draft.title"></p>
+                        <p class="text-xs text-slate-200/70" x-text="draft.preview"></p>
+                      </div>
+                      <span class="text-xs text-foam" x-text="draft.channel"></span>
+                    </div>
+                    <div class="mt-3 flex items-center gap-2 text-xs">
+                      <button class="px-3 py-1.5 rounded-lg border border-white/10 hover:border-foam/60 transition">Open draft</button>
+                      <button class="px-3 py-1.5 rounded-lg border border-white/10 hover:border-foam/60 transition">Send status</button>
+                    </div>
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="py-10">
+      <div class="mx-auto max-w-7xl px-5 lg:px-8 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-200/60">
+        <p>© 2024 AquaFlow Analytics. Audit-ready, sandbox-safe multi-agent operations.</p>
+        <div class="flex items-center gap-3">
+          <a href="#" class="hover:text-foam">Security brief</a>
+          <a href="#" class="hover:text-foam">Changelog</a>
+          <a href="#" class="hover:text-foam">Support</a>
         </div>
       </div>
-      <div class="mt-6 flex justify-end gap-2">
-        <button @click="openSettings=false" class="px-4 py-2 rounded-lg border border-white/10 dark:border-slate-800 glass hover:bg-white/70 dark:hover:bg-slate-900/70">Close</button>
-        <button class="px-4 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-teal-500 text-white shadow-lg">Save</button>
-      </div>
-    </div>
+    </footer>
   </div>
 
   <script>
     function app(){
       return {
-        // state
-        tab: 'dashboard',
-        openSettings: false,
-        days: 30,
-        scenario: 'baseline',
-        scenarioConfig: null,
-        autoPlaying: false,
-        _autoTimer: null,
-        _waterFrame: 0,
-        charts: { flow:null, pressure:null, bar:null, donut:null },
-        sparks: {},
-        waterFx: {},
-        water2d: {},
-        chartFX: {},
-        _last: { flow:[], pressure:[] },
-        reportsTab: 'monthly',
-        kpiDefs: [
-          { id:'savings', label:'Water Savings', value:'23.7%', meta:'Est. monthly: €18,450', icon:'percent', accent:'text-emerald-500' },
-          { id:'sensors', label:'Active Sensors', value:'182 / 200', meta:'Uptime 99.2%', icon:'rss', accent:'text-teal-400' },
-          { id:'flow', label:'Current Flow', value:'847 L/min', meta:'Peak: 1,380', icon:'activity', accent:'text-purple-400' },
-          { id:'pressure', label:'System Pressure', value:'4.2 bar', meta:'Pump eff.: 86%', icon:'gauge', accent:'text-emerald-400' },
+        isSandbox: false,
+        pauseFeed: false,
+        feedFilters: { search: '', type: 'all' },
+        feedTypes: ['all','data_collected','anomaly','leak','optimization','maintenance','task','customer'],
+        healthMetrics: [
+          { label:'Response time', value:'242 ms', caption:'Msg bus 95th percentile', trend:'+18 ms' },
+          { label:'Error rate', value:'0.18 %', caption:'Last hour orchestrator', trend:'-0.04 %' },
+          { label:'Memory headroom', value:'61 %', caption:'Control cluster', trend:'+3 %' },
+          { label:'CPU load', value:'47 %', caption:'Median across agents', trend:'-4 %' },
         ],
-        kpis: [],
-        agentDefaults: [],
-        agents: [
-          {id:'A1', name:'Leak Detection Agent', role:'Acoustic + pressure deltas', status:'running', open:false, next:'Score candidate leak in Zone C',
-            config:{ mode:'auto', priority:4, zone:'Zone C', alerts:true }, trace:[], metrics:{tasks:12, queue:3, latency:48}},
-          {id:'A2', name:'Flow Anomaly Agent', role:'Statistical drift + FFT', status:'idle', open:false, next:'Schedule baseline refresh',
-            config:{ mode:'manual', priority:2, zone:'All', alerts:false }, trace:[], metrics:{tasks:8, queue:0, latency:35}},
-          {id:'A3', name:'Maintenance Scheduler', role:'Work order planning', status:'running', open:false, next:'Generate crew route plan',
-            config:{ mode:'auto', priority:3, zone:'Zone D', alerts:true }, trace:[], metrics:{tasks:21, queue:5, latency:62}},
-          {id:'A4', name:'Sensor Health Agent', role:'Calibration + uptime', status:'running', open:false, next:'Probe gateways for 2 offline meters',
-            config:{ mode:'auto', priority:3, zone:'Zone A', alerts:true }, trace:[], metrics:{tasks:16, queue:2, latency:41}},
-          {id:'A5', name:'Water Quality Agent', role:'pH, turbidity, residual', status:'idle', open:false, next:'Recompute thresholds for summer',
-            config:{ mode:'manual', priority:2, zone:'Zone B', alerts:false }, trace:[], metrics:{tasks:9, queue:1, latency:55}},
-          {id:'A6', name:'NRW Optimizer', role:'Loss minimization engine', status:'running', open:false, next:'Tune district valves D3/D4',
-            config:{ mode:'auto', priority:5, zone:'District 3', alerts:true }, trace:[], metrics:{tasks:17, queue:4, latency:52}},
+        overview: {
+          metrics: [
+            { label:'System throughput', value:'94.8 ML/day', delta:'+2.1%', detail:'7-day avg 92.7 ML/day' },
+            { label:'Pressure compliance', value:'97.4%', delta:'+1.2%', detail:'Target ≥ 95%' },
+            { label:'Energy intensity', value:'0.28 kWh/m³', delta:'-0.03', detail:'Goal ≤ 0.30 kWh/m³' },
+            { label:'Crew dispatch SLA', value:'91%', delta:'+6 pts', detail:'Median response 12m' }
+          ],
+          health: [
+            { label:'Telemetry freshness', value:'11 s', trend:'-3 s' },
+            { label:'Valve automation', value:'96% success', trend:'+2 pts' },
+            { label:'Customer CSAT', value:'4.6 / 5', trend:'+0.2' },
+            { label:'Regulatory compliance', value:'100%', trend:'stable' }
+          ]
+        },
+        pressureLab: {
+          baseline: 3.8,
+          current: 3.8,
+          target: 4.4,
+          flow: '1,020 L/min peak',
+          telemetry: '128 sensors live · 17 gateways watching',
+          trend: '+0.00 bar',
+          note: 'Dry-run only — sandbox valve offsets applied virtually.',
+          state: 'idle',
+          mode: 'water',
+          pumpActive: false,
+          pumpState: 'Idle – baseline flow',
+          insights: [
+            { label:'Pump rpm', value:'3,200 rpm', detail:'Load 62% · impeller idle' },
+            { label:'Valve offsets', value:'0.0°', detail:'Awaiting optimisation' },
+            { label:'Thermal delta', value:'0.0 °C', detail:'Switch to thermal to view heat' }
+          ]
+        },
+        priorities: [
+          { title:'Validate optimizer plan p-042 (dry-run complete)', detail:'Needs supervisor approval before 06:30 window closes.', severity:'high' },
+          { title:'Rebaseline turbidity sensors in Riverside', detail:'Analysis Agent flagged drift after filter backwash.', severity:'medium' },
+          { title:'Send customer status digest – Metro Rail', detail:'Customer Agent prepared draft, awaiting confirmation.', severity:'medium' }
         ],
-        scenarios: [
+        timeline: [
+          { time:'05:42', type:'leak', title:'Leak sealed at Merriton 4A', description:'Crew patched 45 mm lateral; recharge slope normalised.', change:'Δ pressure -0.21 bar • NRW -0.3%' },
+          { time:'04:18', type:'optimization', title:'Night-flow optimisation v4.2 applied', description:'Valve offsets -6.2% across District 3 & 4.', change:'Energy -1.4 MWh • Demand variance -3.1%' },
+          { time:'02:55', type:'anomaly', title:'Acoustic signature exceeding baseline', description:'Sensor H2-117 indicated resonance; Maintenance dispatched.', change:'Escalated to incident corr-4216' },
+          { time:'00:12', type:'maintenance', title:'Pump gallery B scheduled lubrication', description:'Maintenance Agent issued work order to crew Alpha.', change:'Window 00:30 – 01:45' }
+        ],
+        liveFeed: [
+          { id:'evt-9821', timestamp:'2024-07-21T05:42:11Z', type:'leak', severity:'high', message:'Leak_detection.leak_detected → probable leak resolved in Zone Merriton 4A. Residual 3.98 bar.', entity:'Incident corr-4216' },
+          { id:'evt-9810', timestamp:'2024-07-21T05:15:04Z', type:'maintenance', severity:'medium', message:'Maintenance.crew_update → Valve crew Alpha en route, ETA 04 min.', entity:'Work order WO-5582' },
+          { id:'evt-9794', timestamp:'2024-07-21T04:18:33Z', type:'optimization', severity:'medium', message:'Optimizer.optimization_completed → Night-flow plan v4.2 dry-run success; energy delta -1.4 MWh.', entity:'Plan p-042' },
+          { id:'evt-9788', timestamp:'2024-07-21T03:51:12Z', type:'anomaly', severity:'medium', message:'Analysis.anomaly_detected → Turbidity drift at Riverside sensor T-09 (z-score 2.7).', entity:'Sensor T-09' },
+          { id:'evt-9779', timestamp:'2024-07-21T02:55:49Z', type:'leak', severity:'high', message:'Leak_detection.anomaly_detected → Correlated acoustic hit 0.81, probability 0.74.', entity:'Incident corr-4216' },
+          { id:'evt-9770', timestamp:'2024-07-21T02:12:17Z', type:'customer', severity:'low', message:'Customer_agent.status_update → Draft status for Metro Rail ready (channels: email/SMS).', entity:'Metro Rail' },
+          { id:'evt-9755', timestamp:'2024-07-21T01:24:05Z', type:'task', severity:'low', message:'Sensor_health.task_completed → 12 sensors recalibrated (zone East Terrace).', entity:'Task tsk-2087' }
+        ],
+        incidents: [
           {
-            id:'baseline',
-            label:'Baseline',
-            subtitle:'Nominal demand',
-            title:'Baseline Efficiency',
-            description:'Steady load with gentle tidal swings; perfect for verifying instrumentation.',
-            badges:['Leakage < 2%','Energy mode: Balanced','AI cadence: Routine'],
-            days: 30,
-            flow:{ base: 840, noise:0.18, trend:0.02, pulse:0.018, wave:1.35, round:true, min:620, max:980 },
-            pressure:{ base: 4.2, noise:0.06, trend:0.01, pulse:0.012, wave:1.6, round:false, min:3.6, max:4.8 },
-            flowNote:'Nominal demand with mild evening uplift.',
-            pressureNote:'Hold 4.2 bar with auto-damping pulses.',
-            reports:{
-              summary:'Baseline report: confirm non-revenue water mix and production balance.',
-              bar:{ labels:['Central','North','Riverside','East','West'], data:[18240,14110,12190,11230,8240] },
-              donut:{ labels:['Leaks','Theft','Metering','Other'], data:[54,18,20,8] }
-            },
-            kpis:{
-              savings:{ value:'23.7%', meta:'Est. monthly: €18,450' },
-              sensors:{ value:'182 / 200', meta:'Uptime 99.2%' },
-              flow:{ value:'847 L/min', meta:'Peak: 1,380' },
-              pressure:{ value:'4.2 bar', meta:'Pump eff.: 86%' }
-            }
+            id:'corr-4216',
+            title:'Probable leak – Merriton 4A transmission main',
+            severity:'critical',
+            summary:'Acoustic + pressure drop correlated across sensors H2-117, P3-44, F1-08. Estimated loss 11.8 L/s. Crew on site.',
+            opened:'2024-07-21T02:52:00Z',
+            sensors:['H2-117','P3-44','F1-08'],
+            loss:'11.8 L/s',
+            probability:'0.74',
+            actions:[{ label:'Acknowledge' },{ label:'Assign crew' },{ label:'Silence 1h' },{ label:'Open runbook' }]
           },
           {
-            id:'drought',
-            label:'Drought Response',
-            subtitle:'Restriction mode',
-            title:'Drought Response',
-            description:'Demand caps active, pressure intentionally lowered; watch NRW and prioritize leakage hunts.',
-            badges:['Stage 2 restrictions','Priority: Leak triage','Energy saver mode'],
-            days: 45,
-            flow:{ base: 640, noise:0.14, trend:-0.05, pulse:0.015, wave:1.25, round:true, min:420, max:760 },
-            pressure:{ base: 3.7, noise:0.05, trend:-0.03, pulse:0.008, wave:1.4, round:false, min:3.1, max:4.1 },
-            flowNote:'Restriction curves enforce 15% reduction; spikes trimmed with valve plan.',
-            pressureNote:'Lowered baseline to preserve reservoirs; alerts tighten at 3.4 bar.',
-            reports:{
-              summary:'Restriction period KPI: losses double-weighted, theft risk elevated at rural taps.',
-              bar:{ labels:['Central','North','Riverside','East','West'], data:[15210,11840,9920,9150,6420] },
-              donut:{ labels:['Leaks','Theft','Metering','Emergency'], data:[35,22,27,16] }
-            },
-            kpis:{
-              savings:{ value:'31.4%', meta:'Capex deferral: €24,900' },
-              sensors:{ value:'176 / 200', meta:'Uptime 96.8%' },
-              flow:{ value:'612 L/min', meta:'Peak: 820' },
-              pressure:{ value:'3.7 bar', meta:'Pump eff.: 79%' }
-            },
-            agents:{
-              A1:{ status:'running', metrics:{ tasks:18, queue:6, latency:55 }, next:'Deploy crew to Zone B pinch' },
-              A2:{ status:'running', metrics:{ tasks:14, queue:2, latency:41 }, config:{ mode:'auto' } },
-              A3:{ status:'running', metrics:{ tasks:26, queue:7, latency:68 }, next:'Rework drought rota' },
-              A4:{ status:'running', metrics:{ tasks:19, queue:4, latency:47 } },
-              A5:{ status:'running', metrics:{ tasks:16, queue:3, latency:60 }, config:{ mode:'auto', alerts:true } },
-              A6:{ status:'running', metrics:{ tasks:24, queue:6, latency:58 }, config:{ priority:5 } }
-            }
+            id:'corr-4198',
+            title:'Pressure variance – District 5 low rise',
+            severity:'high',
+            summary:'Diurnal trough deeper than forecast; optimizer recommends staged valve offset.',
+            opened:'2024-07-20T23:48:00Z',
+            sensors:['P2-031','P2-044'],
+            loss:'n/a',
+            probability:'0.58',
+            actions:[{ label:'Acknowledge' },{ label:'Dry-run plan' },{ label:'Escalate' }]
           },
           {
-            id:'surge',
-            label:'Storm Surge',
-            subtitle:'Flood defence',
-            title:'Storm Surge Ops',
-            description:'Heavy rainfall drives surges; system clamps pressure while diversion gates open.',
-            badges:['High inflow','OT/IT sync','AI override armed'],
-            days: 21,
-            flow:{ base: 980, noise:0.26, trend:0.08, pulse:0.04, wave:1.5, round:true, min:720, max:1240 },
-            pressure:{ base: 4.6, noise:0.07, trend:0.04, pulse:0.02, wave:1.8, round:false, min:4.0, max:5.4 },
-            flowNote:'Precipitation surge with proactive spillway modulation.',
-            pressureNote:'Dynamic pumping lifts pressure to counter floodgates.',
-            reports:{
-              summary:'Storm surge analytics emphasise capacity buffers and emergency routing.',
-              bar:{ labels:['Central','North','Riverside','East','West'], data:[21480,17230,15860,14820,11210] },
-              donut:{ labels:['Leaks','Diversions','Metering','Relief'], data:[42,28,16,14] }
-            },
-            kpis:{
-              savings:{ value:'18.9%', meta:'Emergency spend: €12,640' },
-              sensors:{ value:'188 / 200', meta:'Uptime 99.8%' },
-              flow:{ value:'1,012 L/min', meta:'Peak: 1,540' },
-              pressure:{ value:'4.6 bar', meta:'Pump eff.: 91%' }
-            },
-            agents:{
-              A1:{ status:'running', metrics:{ tasks:22, queue:5, latency:44 }, trace:['[07:24] Leak Detection Agent: wavelet sweep matched 0.81 signature','[07:02] Leak Detection Agent: auto-routed crew to Sector N5'] },
-              A2:{ status:'running', metrics:{ tasks:19, queue:4, latency:33 }, next:'FFT surge-lift validation' },
-              A3:{ status:'running', metrics:{ tasks:32, queue:8, latency:71 }, config:{ priority:4 }, next:'Sync crews with flood desk' },
-              A4:{ status:'running', metrics:{ tasks:23, queue:5, latency:46 } },
-              A5:{ status:'running', metrics:{ tasks:21, queue:4, latency:58 }, config:{ alerts:true } },
-              A6:{ status:'running', metrics:{ tasks:28, queue:7, latency:54 }, next:'Optimize bypass pumping cadence' }
-            }
+            id:'corr-4172',
+            title:'Meter outage – Riverside block 7',
+            severity:'medium',
+            summary:'5 ultrasonic meters offline &gt; 15 min after substation maintenance. Customer impact minimal but monitoring.',
+            opened:'2024-07-20T21:12:00Z',
+            sensors:['M7-201','M7-204','M7-205'],
+            loss:'0.9% visibility',
+            probability:'0.36',
+            actions:[{ label:'Acknowledge' },{ label:'Ping gateway' },{ label:'Schedule technician' }]
           }
         ],
-
-        // theme
-        toggleDark(){ const r = document.documentElement; r.classList.toggle('dark'); this._redrawCharts(); },
-        setDark(){ document.documentElement.classList.add('dark'); this._redrawCharts(); },
-        setLight(){ document.documentElement.classList.remove('dark'); this._redrawCharts(); },
-
-        // actions
-        randomize(opts={}){
-          this._renderCharts();
-          this._renderSparks();
-          this._queueWaterRefresh();
-          if(opts.pulse !== false) this._pulseScenarioPanel();
+        network: {
+          zones: [
+            { name:'Harbor District', demand:'19.6 ML/day', pressure:'4.12 bar', nrw:'9.1%', quality:'99.3%', lastAnomaly:'03:04 (low pressure)' },
+            { name:'Central Plateau', demand:'22.4 ML/day', pressure:'4.35 bar', nrw:'7.4%', quality:'99.8%', lastAnomaly:'—' },
+            { name:'Riverside', demand:'14.8 ML/day', pressure:'3.96 bar', nrw:'11.2%', quality:'98.7%', lastAnomaly:'02:55 (turbidity drift)' },
+            { name:'North Slope', demand:'12.1 ML/day', pressure:'4.48 bar', nrw:'6.5%', quality:'99.5%', lastAnomaly:'00:41 (meter offline)' },
+            { name:'District 5 Low Rise', demand:'10.4 ML/day', pressure:'3.74 bar', nrw:'8.9%', quality:'99.1%', lastAnomaly:'23:48 (pressure variance)' }
+          ],
+          halos: [
+            { zone:'Merriton 4A', confidence:'0.74', detail:'Acoustic + pressure consensus; crew ETA 4 min.' },
+            { zone:'District 5', confidence:'0.41', detail:'Optimizer flagged as watchlist for variance.' }
+          ],
+          featuredSensors: [
+            { id:'H2-117', status:'elevated', detail:'Acoustic amplitude 12.4 dB over baseline.', last:'Last heartbeat 14 s ago.' },
+            { id:'T-09', status:'stable', detail:'Turbidity trending downward after flush.', last:'Anomaly cleared 32 min ago.' }
+          ]
         },
-        applyScenario(id, opts={}){
-          const scenario = this._getScenario(id);
-          if(!scenario) return;
-          this.scenario = scenario.id;
-          this.scenarioConfig = scenario;
-          this.days = scenario.days ?? this.days;
-          const wasAuto = this.autoPlaying;
-          this.kpis = this.kpiDefs.map((def)=>{
-            const next = scenario.kpis?.[def.id] || {};
-            return { ...def, value: next.value ?? def.value, meta: next.meta ?? def.meta };
-          });
-          if(opts.animate !== false) this._animateKpis();
-          this._captureAgentDefaults();
-          this._resetAgents();
-          if(scenario.agents) this._applyAgentScenario(scenario.agents);
-          if(opts.skipCharts){
-            if(wasAuto) this._startAutoPlay();
+        agents: [
+          {
+            id:'AG-01',
+            name:'Leak Detection Agent',
+            role:'Acoustic correlation + hydraulic residual analysis',
+            status:'running',
+            uptime:'99.97%',
+            tasksClosed:'128 / 24h',
+            queue:'3',
+            next:'Validate seal at Merriton 4A post-backfill',
+            guardrail:'High danger actions require field supervisor approval.',
+            capabilities:['Test sensor read','Reindex sensors','Generate leak probability map'],
+            actions:[{ label:'Run acoustic sweep' },{ label:'Mark sensor offline' }]
+          },
+          {
+            id:'AG-02',
+            name:'Analysis Agent',
+            role:'Anomaly scoring & baseline management',
+            status:'running',
+            uptime:'99.91%',
+            tasksClosed:'94 / 24h',
+            queue:'4',
+            next:'Recompute turbidity baselines for Riverside',
+            guardrail:'Medium danger: confirm reason before retraining models.',
+            capabilities:['Run ad-hoc scan','Recompute baseline','Validate optimisation'],
+            actions:[{ label:'Launch drift scan' },{ label:'Schedule model refresh' }]
+          },
+          {
+            id:'AG-03',
+            name:'Alert Agent',
+            role:'Correlation & notification orchestration',
+            status:'running',
+            uptime:'99.83%',
+            tasksClosed:'212 / 24h',
+            queue:'1',
+            next:'Escalate District 5 variance if unresolved by 06:00',
+            guardrail:'Critical alerts escalate to on-call after 5 min pending.',
+            capabilities:['Acknowledge alert','Escalate','Silence rule','Send test notification'],
+            actions:[{ label:'View correlation group' },{ label:'Silence 1h' }]
+          },
+          {
+            id:'AG-04',
+            name:'Maintenance Scheduler',
+            role:'Work order planning & crew routing',
+            status:'running',
+            uptime:'99.88%',
+            tasksClosed:'58 / 24h',
+            queue:'5',
+            next:'Optimise route for valve crew Bravo',
+            guardrail:'Requires sandbox toggle for production reroute.',
+            capabilities:['Generate work order','Assign crew','Forecast backlog'],
+            actions:[{ label:'Create work order' },{ label:'Push crew update' }]
+          },
+          {
+            id:'AG-05',
+            name:'Customer Agent',
+            role:'Status messaging & inbox triage',
+            status:'running',
+            uptime:'99.75%',
+            tasksClosed:'173 / 24h',
+            queue:'2',
+            next:'Send status digest to Metro Rail',
+            guardrail:'All outbound notifications require human confirmation.',
+            capabilities:['Send status','Generate weekly summary','Draft personalised notice'],
+            actions:[{ label:'Review drafts' },{ label:'Send proactive status' }]
+          },
+          {
+            id:'AG-06',
+            name:'Optimizer Agent',
+            role:'Pressure & energy optimisation',
+            status:'running',
+            uptime:'99.69%',
+            tasksClosed:'41 / 24h',
+            queue:'2',
+            next:'Dry-run pressure plan p-042 with new demand forecast',
+            guardrail:'High danger: forced dry-run + second approval.',
+            capabilities:['Dry-run plan','Apply plan','Revert change','Schedule maintenance window'],
+            actions:[{ label:'Open plan p-042' },{ label:'Review diff' }]
+          }
+        ],
+        optimizations: [
+          {
+            id:'plan-p042',
+            title:'Night valve balancing v4.2',
+            scope:'Districts 3 & 4 • 12 valves',
+            status:'awaiting_approval',
+            nrw:'-2.1% projected',
+            energy:'-1.8 MWh/day',
+            sla:'+0.4% compliance',
+            detail:'Dry-run complete at 04:18. Requires supervisor approval and customer notice for Metro Rail night operations.',
+            submitted:'2024-07-21T04:18:33Z',
+            author:'Optimizer Agent',
+            actions:['View diff','Request approval','Open revert snapshot']
+          },
+          {
+            id:'plan-p037',
+            title:'Pressure normalization District 5',
+            scope:'Low-rise loop • 4 PRVs',
+            status:'queued',
+            nrw:'-0.8% projected',
+            energy:'-0.4 MWh/day',
+            sla:'+0.2% compliance',
+            detail:'Waiting on leak resolution correlation. Auto-cancel if corr-4216 persists beyond 07:00.',
+            submitted:'2024-07-20T23:58:12Z',
+            author:'Optimizer Agent',
+            actions:['Dry-run','Promote to approval','Archive']
+          },
+          {
+            id:'plan-p031',
+            title:'Pump efficiency tuning – Gallery B',
+            scope:'Pump gallery • VFD curve',
+            status:'applied',
+            nrw:'—',
+            energy:'-2.6%',
+            sla:'+0.3% availability',
+            detail:'Applied 2024-07-19 11:20. Revert snapshot stored as snap-9f12.',
+            submitted:'2024-07-19T11:20:10Z',
+            author:'Optimizer Agent',
+            actions:['View audit','Revert snap-9f12']
+          }
+        ],
+        reports: {
+          scheduled: [
+            {
+              name:'Daily operations digest',
+              detail:'Includes throughput, alerts, crew status, energy intensity.',
+              schedule:'Weekdays • 06:00',
+              delivery:'Delivered via email (ops leadership) + Slack #water-ops.'
+            },
+            {
+              name:'Weekly performance briefing',
+              detail:'KPIs, NRW trend, customer CSAT summary.',
+              schedule:'Mondays • 07:30',
+              delivery:'Email PDF + Tableau share link.'
+            },
+            {
+              name:'Regulatory compliance – Quarterly',
+              detail:'Pressure compliance, incident logs, maintenance backlog.',
+              schedule:'1st business day quarter • 08:00',
+              delivery:'SFTP drop + compliance portal.'
+            }
+          ],
+          history: [
+            { name:'Customer status digest – Metro Rail', summary:'Sent to 5 contacts. Included leak resolution timeline, residual pressures 3.92–4.08 bar.', completed:'2024-07-21T02:18:00Z' },
+            { name:'Monthly compliance June', summary:'Approved by authority. Zero SLA breaches recorded.', completed:'2024-07-01T08:04:00Z' },
+            { name:'Optimizer retrospective Q2', summary:'Captured all apply/revert events with diffs and approvals.', completed:'2024-07-15T12:32:00Z' }
+          ]
+        },
+        customers: [
+          { name:'Metro Rail Operations', zone:'CBD trunk', sensors:'14 / 14 online', alerts:1, lastContact:'2024-07-21T02:12:00Z' },
+          { name:'Riverside Medical Center', zone:'Riverside', sensors:'8 / 9 online', alerts:0, lastContact:'2024-07-20T20:45:00Z' },
+          { name:'Harbor Industrial Co-op', zone:'Harbor District', sensors:'21 / 21 online', alerts:2, lastContact:'2024-07-21T00:30:00Z' },
+          { name:'North Slope Schools', zone:'North Slope', sensors:'6 / 6 online', alerts:0, lastContact:'2024-07-20T18:05:00Z' }
+        ],
+        customerDrafts: [
+          { id:'draft-01', title:'Leak resolution update • Metro Rail', preview:'“Crew sealed Merriton 4A leak at 05:42. Residual pressure steady at 4.02 bar...”', channel:'Email + SMS' },
+          { id:'draft-02', title:'Pressure variance advisory • District 5', preview:'“Night demand dipped below forecast. Optimizer recommends valve offsets...”', channel:'Email' }
+        ],
+        agentHeartbeat: '12 s ago',
+
+        _updatePressureInsights(normalized){
+          const rpm = 3200 + normalized * 1800;
+          const load = (62 + normalized * 28).toFixed(0);
+          const cavitation = (2 + normalized * 6).toFixed(0);
+          const valve = (normalized * 5.6).toFixed(1);
+          const thermal = (normalized * 18).toFixed(1);
+          const thermalDetail = this.pressureLab.mode === 'thermal'
+            ? 'Heat overlay active'
+            : 'Switch to thermal to inspect heat';
+          this.pressureLab.insights = [
+            { label:'Pump rpm', value:`${Math.round(rpm)} rpm`, detail:`Load ${load}% · cavitation ${cavitation}%` },
+            { label:'Valve offsets', value:`${valve}°`, detail:'Auto modulated per zone pair' },
+            { label:'Thermal delta', value:`${thermal} °C`, detail: thermalDetail }
+          ];
+        },
+        pressureLabProgress(){
+          const min = this.pressureLab.baseline;
+          const max = this.pressureLab.target + 0.6;
+          const pct = ((this.pressureLab.current - min) / (max - min)) * 100;
+          return Math.max(6, Math.min(100, Math.round(pct)));
+        },
+        setPressureMode(mode){
+          if(this.pressureLab.mode === mode) return;
+          this.pressureLab.mode = mode;
+          if(this.pressureLab.state !== 'increasing'){
+            this.pressureLab.note = mode === 'thermal'
+              ? 'Thermal overlay highlights temperature rise and hot spots during simulation.'
+              : 'Dry-run only — sandbox valve offsets applied virtually.';
+          }
+          if(window.pipeSim && typeof window.pipeSim.setMode === 'function'){
+            window.pipeSim.setMode(mode);
+          }
+          const normalized = Math.max(0, Math.min(1, (this.pressureLab.current - this.pressureLab.baseline) / Math.max(0.0001, this.pressureLab.target - this.pressureLab.baseline)));
+          this._updatePressureInsights(normalized);
+        },
+        simulatePressure(){
+          if(this.pressureLab.state === 'increasing') return;
+          const base = this.pressureLab.baseline;
+          const target = this.pressureLab.target;
+          this.pressureLab.current = base;
+          this.pressureLab.trend = '+0.00 bar';
+          this.pressureLab.state = 'increasing';
+          this.pressureLab.pumpActive = true;
+          this.pressureLab.pumpState = 'Spinning up';
+          this.pressureLab.note = this.pressureLab.mode === 'thermal'
+            ? 'Thermal view active — monitoring temperature rise as pressure ramps.'
+            : 'Running dry-run — monitoring gradients and failsafes...';
+          this._updatePressureInsights(0);
+
+          if(window.pipeSim){
+            if(typeof window.pipeSim.setMode === 'function') window.pipeSim.setMode(this.pressureLab.mode);
+            if(typeof window.pipeSim.setPumpActive === 'function') window.pipeSim.setPumpActive(true);
+          }
+
+          const update = (value) => {
+            this.pressureLab.current = value;
+            const delta = value - base;
+            const symbol = delta >= 0 ? '+' : '';
+            this.pressureLab.trend = `${symbol}${delta.toFixed(2)} bar`;
+            const normalized = Math.max(0, Math.min(1, (value - base) / Math.max(0.0001, target - base)));
+            const rpm = 3200 + normalized * 1800;
+            this.pressureLab.flow = `${Math.round(980 + normalized * 260)} L/min peak`;
+            this.pressureLab.telemetry = `128 sensors live · ${Math.round(17 + normalized * 6)} hotspots`;
+            this.pressureLab.pumpState = `Impeller ${Math.round(rpm)} rpm`;
+            this._updatePressureInsights(normalized);
+          };
+
+          const finish = () => {
+            this.pressureLab.state = 'idle';
+            this.pressureLab.pumpActive = false;
+            this.pressureLab.pumpState = 'Idle – baseline flow';
+            this.pressureLab.note = this.pressureLab.mode === 'thermal'
+              ? 'Thermal overlay persists — compare before/after diff.'
+              : 'Simulation complete — review diff before applying to production.';
+            if(window.pipeSim && typeof window.pipeSim.setPumpActive === 'function'){
+              window.pipeSim.setPumpActive(false);
+            }
+          };
+
+          const pipeSim = window.pipeSim;
+          if(pipeSim && typeof pipeSim.start === 'function'){
+            pipeSim.start({ target, onUpdate: update, onComplete: finish });
             return;
           }
-          this.randomize({ pulse: opts.pulse !== false });
-          if(wasAuto) this._startAutoPlay();
-        },
-        cycleScenario(step=1){
-          if(!this.scenarios.length) return;
-          const currentIndex = this.scenarios.findIndex((s)=>s.id===this.scenario);
-          const len = this.scenarios.length;
-          const offset = Math.trunc(Number(step || 1));
-          const baseIndex = currentIndex < 0 ? 0 : currentIndex;
-          const idx = (baseIndex + (offset % len) + len) % len;
-          const next = this.scenarios[idx];
-          if(next) this.applyScenario(next.id);
-        },
-        setDays(val){
-          const parsed = parseInt(val, 10);
-          if(Number.isNaN(parsed)) return;
-          const clamped = Math.max(7, Math.min(180, parsed));
-          this.days = clamped;
-          this._renderCharts();
-          this._renderSparks();
-          this._queueWaterRefresh();
-        },
-        toggleAutoPlay(){ this.autoPlaying ? this._stopAutoPlay() : this._startAutoPlay(); },
-        _startAutoPlay(){
-          this._stopAutoPlay();
-          this.autoPlaying = true;
-          const interval = this.scenarioConfig?.autoInterval ?? 4800;
-          this._autoTimer = setInterval(()=>{ this.randomize({ pulse:false }); }, interval);
-          this._flashAutoButton();
-        },
-        _stopAutoPlay(){
-          if(this._autoTimer){ clearInterval(this._autoTimer); this._autoTimer = null; }
-          this.autoPlaying = false;
-        },
-        _flashAutoButton(){
-          const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if(prefersReduced || !window.gsap) return;
-          this.$nextTick(()=>{
-            const btn = this.$el.querySelector('[data-auto-btn]');
-            if(btn){
-              gsap.fromTo(btn, { boxShadow:'0 0 0 rgba(16,185,129,0)' }, { boxShadow:'0 0 32px rgba(16,185,129,0.35)', duration:0.5, ease:'power2.out', yoyo:true, repeat:1 });
-            }
-          });
-        },
-        toggleAgent(a){ a.status = a.status==='running' ? 'idle' : 'running'; },
-        runAgentNow(a){
-          a.metrics.tasks += 1; if(a.metrics.queue>0) a.metrics.queue -= 1;
-          const ts = new Date().toLocaleTimeString();
-          const action = a.name+': executed task (prio '+a.config.priority+') in '+a.config.zone;
-          a.trace.unshift(`[${ts}] ${action}`);
-          a.trace = a.trace.slice(0,6);
-          a.next = a.config.mode==='auto' ? 'Scan '+a.config.zone+' for anomalies' : 'Await manual approval';
-        },
-        setAgentMode(a, mode){ a.config.mode = mode; a.next = mode==='auto' ? 'Auto-evaluate tasks' : 'Manual gating active'; },
-        setAgentPriority(a, p){ a.config.priority = parseInt(p,10); },
-        setAgentZone(a, z){ a.config.zone = z; },
-        _captureAgentDefaults(){ if(!this.agentDefaults.length) this.agentDefaults = JSON.parse(JSON.stringify(this.agents)); },
-        _resetAgents(){ if(this.agentDefaults.length) this.agents = this.agentDefaults.map((a)=>JSON.parse(JSON.stringify(a))); },
-        _applyAgentScenario(overrides){
-          if(!overrides) return;
-          this.agents = this.agents.map((agent)=>{
-            const override = overrides[agent.id];
-            if(!override) return agent;
-            if(override.status) agent.status = override.status;
-            if(override.next) agent.next = override.next;
-            if(override.config) agent.config = { ...agent.config, ...override.config };
-            if(override.metrics) agent.metrics = { ...agent.metrics, ...override.metrics };
-            if(Array.isArray(override.trace)) agent.trace = override.trace.slice(0,6);
-            return agent;
-          });
-        },
-        _animateKpis(){
-          const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if(prefersReduced || !window.gsap) return;
-          this.$nextTick(()=>{
-            this.kpis.forEach((k)=>{
-              const el = this.$el.querySelector(`[data-kpi="${k.id}"]`);
-              if(el){
-                gsap.fromTo(el, { scale:0.96, opacity:0.9 }, { scale:1, opacity:1, duration:0.45, ease:'power2.out' });
-              }
+
+          if(window.gsap){
+            const tracker = { val: base };
+            window.gsap.to(tracker, {
+              val: target,
+              duration: 2.4,
+              ease: 'power2.out',
+              onUpdate: () => update(tracker.val),
+              onComplete: finish
             });
+          } else {
+            update(target);
+            finish();
+          }
+        },
+        toggleSandbox(){ this.isSandbox = !this.isSandbox; },
+        toggleTheme(){ document.documentElement.classList.toggle('dark'); },
+        formatTime(ts){ return new Date(ts).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' }); },
+        formatRelative(ts){
+          const now = new Date();
+          const past = new Date(ts);
+          const diff = (now - past) / 1000;
+          if(diff < 60) return `${Math.round(diff)}s ago`;
+          if(diff < 3600) return `${Math.round(diff/60)}m ago`;
+          if(diff < 86400) return `${Math.round(diff/3600)}h ago`;
+          return past.toLocaleString();
+        },
+        filteredFeed(){
+          const query = this.feedFilters.search.trim().toLowerCase();
+          return this.liveFeed.filter((item)=>{
+            if(this.pauseFeed) return false;
+            const matchesType = this.feedFilters.type === 'all' || item.type === this.feedFilters.type;
+            const matchesQuery = !query || item.message.toLowerCase().includes(query) || item.entity.toLowerCase().includes(query);
+            return matchesType && matchesQuery;
           });
         },
-        _pulseScenarioPanel(){
-          const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if(prefersReduced || !window.gsap) return;
-          this.$nextTick(()=>{
-            const panel = this.$el.querySelector('[data-scenario-panel]');
-            if(panel){
-              gsap.fromTo(panel, { scale:0.985 }, { scale:1, duration:0.35, ease:'power2.out' });
-            }
-          });
-        },
-        _queueWaterRefresh(){
-          if(this._waterFrame) cancelAnimationFrame(this._waterFrame);
-          this._waterFrame = requestAnimationFrame(()=>{
-            this._spawnLineWater('chartFlow');
-            this._spawnLineWater('chartPressure');
-            this._spawnBarWater('chartBar');
-            this._spawnWaterDonut2D('chartDonut');
-            this._waterFrame = 0;
-          });
-        },
-        _getScenario(id){ return this.scenarios.find((s)=>s.id===id) || this.scenarios[0]; },
-
-        // scroll helper (Lenis handles smoothness)
-        scrollToId(id){
-          const el = document.getElementById(id);
-          if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
-        },
-
-        // init
         init(){
           if(window.lucide && window.lucide.createIcons) window.lucide.createIcons();
-
-          // Respect OS preference
-          const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if(prefersDark) document.documentElement.classList.add('dark');
-
-          // Init Lenis (smooth scroll)
-          const lenis = new Lenis({ lerp: 0.08 });
-          function raf(time){ lenis.raf(time); requestAnimationFrame(raf); }
-          requestAnimationFrame(raf);
-
-          // GSAP registrations
-          if(window.gsap && window.ScrollTrigger) {
-            gsap.registerPlugin(ScrollTrigger);
-            gsap.utils.toArray('.reveal').forEach((el)=>{
-              gsap.from(el, {
-                opacity:0, y:24, duration:0.8, ease:'power3.out',
-                scrollTrigger: { trigger: el, start: 'top 80%' }
-              });
-            });
-            // hero parallax
-            const hero = document.querySelector('#hero .will-change-transform');
-            if(hero){
-              gsap.to(hero, {
-                y: -30, ease:'none',
-                scrollTrigger: { trigger:'#hero', start:'top top', end:'bottom top', scrub: true }
-              });
-            }
-          }
-
-          // Lottie - subtle looping lines
-          if(window.lottie){
-            const heroLottie = document.getElementById('hero-lottie');
-            if(heroLottie){
-              lottie.loadAnimation({
-                container: heroLottie,
-                renderer: 'svg',
-                loop: true,
-                autoplay: true,
-                path: 'https://assets10.lottiefiles.com/packages/lf20_cg3r9pny.json'
-              });
-            }
-          }
-
-          // Extra motion (progressive enhancement)
-          this._initCursorGlow();
-          this._initMagnetic();
-          this._initTilt();
-
-          // Seed scenario-driven state before rendering visuals
-          this.applyScenario(this.scenario, { skipCharts:true, animate:false, pulse:false });
-
-          // Float the hero gradient blobs (via CSS classes)
-          const blobs = document.querySelectorAll('#hero .pointer-events-none > div');
-          blobs.forEach((b, i) => {
-            b.classList.add(i===0 ? 'float-med' : i===1 ? 'float-slow' : 'float-fast');
-          });
-
-          // Header glow on scroll (non-blocking)
-          if(window.gsap && window.ScrollTrigger){
-            gsap.to('header', {
-              boxShadow: '0 6px 30px rgba(16,185,129,0.12)',
-              scrollTrigger: { trigger: 'main', start: 'top top', end: '+=200', scrub: true }
-            });
-          }
-
-          // Charts
-          this._renderCharts();
-          this._renderSparks();
-          // Prepare 2D water layers (Canvas) and show initial profile
-          this._initLineWater('chartFlow');
-          this._initLineWater('chartPressure');
-          this._initBarWater('chartBar');
-          this._initWaterDonut2D('chartDonut');
-          setTimeout(()=>{ this._spawnLineWater('chartFlow'); this._spawnLineWater('chartPressure'); }, 300);
-          setTimeout(()=>{ this._spawnBarWater('chartBar'); this._spawnWaterDonut2D('chartDonut'); }, 600);
-          setTimeout(()=>this._pulseScenarioPanel(), 900);
-
-          document.addEventListener('visibilitychange', ()=>{ if(document.hidden) this._stopAutoPlay(); });
-          window.addEventListener('beforeunload', ()=>this._stopAutoPlay());
-        },
-
-        // Cursor glow
-        _initCursorGlow(){
-          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if(prefersReduced || !window.gsap) return;
-          if(document.querySelector('.cursor-glow')) return;
-          const glow = document.createElement('div');
-          glow.className = 'cursor-glow';
-          document.body.appendChild(glow);
-          const qx = gsap.quickTo(glow, 'x', { duration: 0.25, ease:'power3.out' });
-          const qy = gsap.quickTo(glow, 'y', { duration: 0.25, ease:'power3.out' });
-          const qs = gsap.quickTo(glow, 'scale', { duration: 0.3, ease:'power3.out' });
-          window.addEventListener('pointermove', (e)=>{ qx(e.clientX); qy(e.clientY); });
-          window.addEventListener('mousedown', ()=>qs(1.2));
-          window.addEventListener('mouseup', ()=>qs(0.9));
-        },
-
-        // Magnetic hover
-        _initMagnetic(){
-          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if(prefersReduced || !window.gsap) return;
-          const targets = [
-            ...document.querySelectorAll('header a, header button, #hero a, footer button')
-          ];
-          targets.forEach((el)=>{
-            el.classList.add('magnetic');
-            const strength = 0.25;
-            let hover = false;
-            const to = { x:0, y:0 };
-            const reset = () => gsap.to(el, { x:0, y:0, duration:0.4, ease:'power3.out' });
-            el.addEventListener('pointerenter', ()=>{ hover=true; });
-            el.addEventListener('pointerleave', ()=>{ hover=false; reset(); });
-            el.addEventListener('pointermove', (e)=>{
-              if(!hover) return;
-              const r = el.getBoundingClientRect();
-              const dx = (e.clientX - (r.left + r.width/2));
-              const dy = (e.clientY - (r.top + r.height/2));
-              to.x = dx * strength * 0.1; to.y = dy * strength * 0.1;
-              gsap.to(el, { x: to.x, y: to.y, duration: 0.2, ease:'power2.out' });
-            });
-          });
-        },
-
-        // VanillaTilt on cards
-        _initTilt(){
-          if(!window.VanillaTilt) return;
-          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if(prefersReduced) return;
-          const nodes = [
-            ...document.querySelectorAll('#dashboard article.glass'),
-            ...document.querySelectorAll('#agents article.glass')
-          ];
-          if(nodes.length){
-            VanillaTilt.init(nodes, {
-              max: 8,
-              speed: 400,
-              glare: true,
-              'max-glare': 0.18,
-              gyroscope: true
-            });
-          }
-        },
-
-        // Charts helpers
-        _cTheme(){
-          const isDark = document.documentElement.classList.contains('dark');
-          return {
-            grid: isDark ? 'rgba(100,116,139,.25)' : 'rgba(148,163,184,.18)',
-            tick: isDark ? '#cbd5e1' : '#475569',
-            alpha: (hex, a) => {
-              // limited helper for rgba from hex
-              const c = hex.replace('#','');
-              const r = parseInt(c.substring(0,2),16);
-              const g = parseInt(c.substring(2,4),16);
-              const b = parseInt(c.substring(4,6),16);
-              return `rgba(${r},${g},${b},${a})`;
-            }
-          }
-        },
-        _series(n, base, noise=0.2, trend=0, pulse=0, opts={}){
-          const wave = opts.wave ?? 1.3;
-          const harmonicFreq = opts.harmonic ?? 3.2;
-          const round = opts.round ?? true;
-          const min = opts.min ?? 0;
-          const max = opts.max ?? Infinity;
-          return Array.from({length:n}, (_,i)=>{
-            const ratio = n <= 1 ? 0 : i/(n-1);
-            const primary = Math.sin(ratio * Math.PI * 2 * wave) * 0.18;
-            const harmonic = pulse ? Math.sin(ratio * Math.PI * 2 * harmonicFreq) * pulse : 0;
-            const drift = trend * (ratio - 0.5);
-            const jitter = (Math.random() - 0.5) * noise;
-            let value = base + base * (primary + harmonic + drift) + base * jitter;
-            value = Math.max(min, Math.min(max, value));
-            return round ? Math.round(value) : Number(value.toFixed(3));
-          });
-        },
-        _seriesFromConfig(n, config={}, defaults={}){
-          return this._series(
-            n,
-            config.base ?? defaults.base ?? 100,
-            config.noise ?? defaults.noise ?? 0.2,
-            config.trend ?? defaults.trend ?? 0,
-            config.pulse ?? defaults.pulse ?? 0,
-            {
-              wave: config.wave ?? defaults.wave ?? 1.3,
-              harmonic: config.harmonic ?? defaults.harmonic ?? 3.2,
-              round: config.round ?? defaults.round ?? true,
-              min: config.min ?? defaults.min ?? 0,
-              max: config.max ?? defaults.max ?? Infinity
-            }
-          );
-        },
-        _renderCharts(){
-          if(!window.Chart) return;
-          const theme = this._cTheme();
-          const len = Math.max(16, Math.min(240, this.days*2));
-          const scenario = this.scenarioConfig || this._getScenario(this.scenario);
-
-          // Flow
-          const flowConf = scenario?.flow ?? {};
-          const flow = this._seriesFromConfig(
-            len,
-            flowConf,
-            { base:820, noise:0.2, trend:0.02, pulse:0.02, wave:1.35, round:true, min:0 }
-          );
-          this.charts.flow && this.charts.flow.destroy();
-          this.charts.flow = new Chart(document.getElementById('chartFlow'), {
-            type:'line',
-            data:{ labels: flow.map((_,i)=>i), datasets:[{ data: flow, borderColor:'#3b82f6', backgroundColor: theme.alpha('#3b82f6', .12), fill:true, tension:.35, pointRadius:0, borderWidth:2 }] },
-            options:{ responsive:true, maintainAspectRatio:false,
-              plugins:{
-                legend:{display:false},
-                tooltip:{ intersect:false, mode:'index', callbacks:{ label:(ctx)=>`${Math.round(ctx.parsed.y)} L/min` } }
-              },
-              scales:{
-                x:{ display:false },
-                y:{ grid:{ color:theme.grid }, ticks:{ color: theme.tick, callback:(value)=>`${Math.round(value)} L/min` } }
-              }
-            }
-          });
-          const fmin = Math.min(...flow), fmax = Math.max(...flow);
-          this._last.flow = flow.map((v)=> (v - fmin) / Math.max(1e-6, (fmax - fmin)));
-
-          // Pressure
-          const pressureConf = scenario?.pressure ?? {};
-          const press = this._seriesFromConfig(
-            len,
-            pressureConf,
-            { base:4.2, noise:0.05, trend:0, pulse:0.01, wave:1.5, round:false, min:3.0, max:5.2 }
-          );
-          this.charts.pressure && this.charts.pressure.destroy();
-          this.charts.pressure = new Chart(document.getElementById('chartPressure'), {
-            type:'line',
-            data:{ labels: press.map((_,i)=>i), datasets:[{ data: press, borderColor:'#10b981', backgroundColor: theme.alpha('#10b981', .12), fill:true, tension:.35, pointRadius:0, borderWidth:2 }] },
-            options:{ responsive:true, maintainAspectRatio:false,
-              plugins:{
-                legend:{display:false},
-                tooltip:{ intersect:false, mode:'index', callbacks:{ label:(ctx)=>`${ctx.parsed.y.toFixed(2)} bar` } }
-              },
-              scales:{
-                x:{ display:false },
-                y:{ grid:{ color: theme.grid }, ticks:{ color: theme.tick, callback:(value)=>`${Number(value).toFixed(1)} bar` } }
-              }
-            }
-          });
-          const pmin = Math.min(...press), pmax = Math.max(...press);
-          this._last.pressure = press.map((v)=> (v - pmin) / Math.max(1e-6, (pmax - pmin)));
-
-          // Reports bar
-          const reports = scenario?.reports ?? {};
-          const barLabels = reports.bar?.labels ?? ['Central','North','Riverside','East','West'];
-          const barValues = reports.bar?.data ?? [18240,14110,12190,11230,8240];
-          this.charts.bar && this.charts.bar.destroy();
-          this.charts.bar = new Chart(document.getElementById('chartBar'), {
-            type:'bar',
-            data:{ labels: barLabels, datasets:[{ label:'m³', data: barValues, backgroundColor:['#bfdbfe','#93c5fd','#60a5fa','#3b82f6','#2563eb'] }] },
-            options:{
-              responsive:true,
-              maintainAspectRatio:false,
-              plugins:{
-                legend:{display:false},
-                tooltip:{ callbacks:{ label:(ctx)=>`${ctx.formattedValue} m³` } }
-              },
-              scales:{
-                x:{ ticks:{ color: theme.tick }, grid:{ display:false } },
-                y:{ ticks:{ color: theme.tick }, grid:{ color: theme.grid } }
-              }
-            }
-          });
-
-          // Reports donut
-          this.charts.donut && this.charts.donut.destroy();
-          const donutLabels = reports.donut?.labels ?? ['Leaks','Theft','Metering','Other'];
-          const donutData = reports.donut?.data ?? [54,18,20,8];
-          this.charts.donut = new Chart(document.getElementById('chartDonut'), {
-            type:'doughnut',
-            data:{ labels: donutLabels, datasets:[{ data: donutData, backgroundColor:['#dbeafe','#bfdbfe','#93c5fd','#60a5fa'], borderWidth:0 }] },
-            options:{ responsive:true, maintainAspectRatio:false, cutout:'60%', plugins:{ legend:{ position:'bottom', labels:{ color: theme.tick } } } }
-          });
-          const donutCount = donutData.length;
-          if(!this.chartFX.donut || this.chartFX.donut.offsets.length !== donutCount){
-            this.chartFX.donut = { offsets: new Array(donutCount).fill(0) };
-          }
-        },
-        _renderSparks(){
-          if(!window.Chart) return;
-          const scenario = this.scenarioConfig || this._getScenario(this.scenario);
-          const sparkConfig = scenario?.sparks ?? {};
-          const ids = this.kpis.map((k)=>`spark_${k.id}`);
-          const colors = { savings:'#10b981', sensors:'#3b82f6', flow:'#8b5cf6', pressure:'#f59e0b' };
-          ids.forEach((id)=>{
-            const el = document.getElementById(id);
-            if(!el) return;
-            if(this.sparks[id]) this.sparks[id].destroy();
-            const key = id.replace('spark_','');
-            const defaults = key==='savings'
-              ? { base:28, noise:0.18, trend:0.02, pulse:0.04, round:false, wave:1.1 }
-              : key==='sensors'
-              ? { base:182, noise:0.05, trend:0.01, pulse:0.02, round:true, wave:1.2 }
-              : key==='flow'
-              ? {
-                  base: scenario?.flow?.base ?? 820,
-                  noise: (scenario?.flow?.noise ?? 0.2) * 0.6,
-                  trend: (scenario?.flow?.trend ?? 0) * 0.8,
-                  pulse: (scenario?.flow?.pulse ?? 0.02) * 1.3,
-                  round: true,
-                  wave: 1.35,
-                }
-              : {
-                  base: scenario?.pressure?.base ?? 4.2,
-                  noise: (scenario?.pressure?.noise ?? 0.05),
-                  trend: (scenario?.pressure?.trend ?? 0),
-                  pulse: (scenario?.pressure?.pulse ?? 0.01) * 1.2,
-                  round: false,
-                  wave: 1.25,
-                };
-            const conf = { ...defaults, ...(sparkConfig[key] ?? {}) };
-            const data = this._series(24, conf.base, conf.noise, conf.trend, conf.pulse, { round: conf.round, wave: conf.wave ?? defaults.wave ?? 1.3 });
-            this.sparks[id] = new Chart(el, {
-              type:'line',
-              data:{ labels: data.map((_,i)=>i), datasets:[{ data, borderColor: colors[key], backgroundColor:'transparent', fill:false, tension:.35, pointRadius:0, borderWidth:2 }] },
-              options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{enabled:false}}, scales:{ x:{display:false}, y:{display:false} } }
-            });
-          });
-        },
-        _redrawCharts(){ this._renderCharts(); this._renderSparks(); }
-        ,_initChartJelly(rebind=false){
-          // Bar chart ripple
-          const barChart = this.charts.bar;
-          if(barChart){
-            const n = barChart.data.datasets[0].data.length;
-            if(!this.chartFX.bar || rebind){
-              const base = barChart.data.datasets[0].data.slice();
-              const fx = { base, h:new Float32Array(n), v:new Float32Array(n), raf:0 };
-              this.chartFX.bar = fx;
-              const loop = ()=>{
-                const dt = 0.016;
-                const spread = 22.0, damping = 6.5, stiffness = 18.0;
-                for(let i=0;i<n;i++){
-                  const left = i>0? fx.h[i-1]:0;
-                  const right = i<n-1? fx.h[i+1]:0;
-                  const lap = (left + right - 2*fx.h[i]);
-                  const acc = lap*spread - fx.h[i]*stiffness;
-                  fx.v[i] += acc * dt;
-                  fx.v[i] *= Math.max(0, 1 - damping*dt);
-                }
-                for(let i=0;i<n;i++) fx.h[i] += fx.v[i]*dt;
-                const amp = 0.22;
-                const arr = barChart.data.datasets[0].data;
-                for(let i=0;i<n;i++) arr[i] = Math.max(0, fx.base[i] * (1 + amp * fx.h[i]));
-                barChart.update('none');
-                fx.raf = requestAnimationFrame(loop);
-              };
-              if(fx.raf) cancelAnimationFrame(fx.raf);
-              fx.raf = requestAnimationFrame(loop);
-              const canvas = barChart.canvas;
-              if(canvas && !canvas._jellyBound){
-                canvas.addEventListener('pointerdown', (e)=>{
-                  const points = barChart.getElementsAtEventForMode(e, 'nearest', { intersect:true }, true);
-                  let idx = points && points[0] ? points[0].index : Math.floor(Math.random()*n);
-                  for(let j=0;j<n;j++){
-                    const falloff = Math.exp(-Math.abs(j-idx)/1.6);
-                    this.chartFX.bar.v[j] += (Math.random()>0.5?1:-1) * 3.0 * falloff;
-                  }
-                });
-                canvas._jellyBound = true;
-              }
-            } else {
-              // refresh base values after re-render
-              this.chartFX.bar.base = barChart.data.datasets[0].data.slice();
-            }
-          }
-          // Donut ripple via offsets
-          const donut = this.charts.donut;
-          if(donut){
-            const m = donut.data.datasets[0].data.length;
-            if(!this.chartFX.donut) this.chartFX.donut = { offsets:new Array(m).fill(0) };
-            const fx2 = this.chartFX.donut;
-            if(!fx2.h){ fx2.h = new Float32Array(m); fx2.v = new Float32Array(m); }
-            if(!fx2.raf){
-              const loop2 = ()=>{
-                const dt = 0.016;
-                const spread = 28.0, damping = 7.2, stiffness = 22.0;
-                for(let i=0;i<m;i++){
-                  const left = i>0? fx2.h[i-1]:fx2.h[m-1];
-                  const right = i<m-1? fx2.h[i+1]:fx2.h[0];
-                  const lap = (left + right - 2*fx2.h[i]);
-                  const acc = lap*spread - fx2.h[i]*stiffness;
-                  fx2.v[i] += acc * dt;
-                  fx2.v[i] *= Math.max(0, 1 - damping*dt);
-                }
-                for(let i=0;i<m;i++) fx2.h[i] += fx2.v[i]*dt;
-                const ampPx = 22;
-                for(let i=0;i<m;i++) fx2.offsets[i] = ampPx * fx2.h[i];
-                donut.update('none');
-                fx2.raf = requestAnimationFrame(loop2);
-              };
-              fx2.raf = requestAnimationFrame(loop2);
-              const canvas2 = donut.canvas;
-              if(canvas2 && !canvas2._jellyBound){
-                canvas2.addEventListener('pointerdown', (e)=>{
-                  const points = donut.getElementsAtEventForMode(e, 'nearest', { intersect:true }, true);
-                  const idx = points && points[0] ? points[0].index : Math.floor(Math.random()*m);
-                  for(let j=0;j<m;j++){
-                    const cycDist = Math.min(Math.abs(j-idx), Math.abs(j-idx+m), Math.abs(j-idx-m));
-                    const falloff = Math.exp(-cycDist/1.3);
-                    fx2.v[j] += (Math.random()>0.4?1:-1) * 3.6 * falloff;
-                  }
-                });
-                canvas2._jellyBound = true;
-              }
-            }
+          this._updatePressureInsights(0);
+          if(window.pipeSim){
+            if(typeof window.pipeSim.setMode === 'function') window.pipeSim.setMode(this.pressureLab.mode);
+            if(typeof window.pipeSim.setPumpActive === 'function') window.pipeSim.setPumpActive(false);
           }
         }
-        ,_initJelly(){
-          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          const cards = document.querySelectorAll('#reports article[data-jelly="true"]');
-          cards.forEach((card)=>{
-            const layers = card.querySelector('.jelly-layers');
-            const setVars = (e)=>{
-              const r = card.getBoundingClientRect();
-              const x = ((e.clientX || (r.left+r.width/2)) - r.left) / r.width * 100;
-              const y = ((e.clientY || (r.top+r.height/2)) - r.top) / r.height * 100;
-              layers && (layers.style.setProperty('--mx', x+'%'), layers.style.setProperty('--my', y+'%'));
-            };
-            setVars({clientX: card.getBoundingClientRect().left + card.clientWidth*0.6, clientY: card.getBoundingClientRect().top + card.clientHeight*0.3});
-            card.addEventListener('pointermove', setVars);
-            if(!prefersReduced && window.gsap){
-              card.style.transformOrigin = '50% 50%';
-              const wobble = ()=>{
-                gsap.to(card, { duration: 1.8, ease:'sine.inOut', scaleX: 1.015, scaleY: 0.99, yoyo: true, repeat: 1, clearProps:'transform' });
-              };
-              // idle wobble every few seconds
-              setInterval(wobble, 5000 + Math.random()*2000);
-              // micro-jelly on hover
-              card.addEventListener('pointerenter', ()=> gsap.to(card, { duration: 0.5, ease:'elastic.out(1, 0.6)', scale: 1.015 }));
-              card.addEventListener('pointerleave', ()=> gsap.to(card, { duration: 0.6, ease:'elastic.out(1, 0.6)', scale: 1.0 }));
-            }
-          });
-        }
-
-        // Water 2D (Canvas) fallback/alternative — sandbox-like ripples matching data
-        ,_initWater2D(id){
-          const chart = document.getElementById(id);
-          if(!chart) return;
-          const wrap = chart.parentElement;
-          if(this.water2d[id]) return;
-          const canvas = document.createElement('canvas');
-          canvas.className = 'water2d-canvas-top';
-          wrap.prepend(canvas);
-          const ctx = canvas.getContext('2d');
-          const size = ()=>{ canvas.width = wrap.clientWidth; canvas.height = wrap.clientHeight; };
-          size(); window.addEventListener('resize', size);
-          const fx = { canvas, ctx, N: 160, h: null, v: null, target: null, running: false, t: 0 };
-          fx.h = new Float32Array(fx.N); fx.v = new Float32Array(fx.N); fx.target = new Float32Array(fx.N);
-          this.water2d[id] = fx;
-          const loop = ()=>{
-            if(!fx.running){ requestAnimationFrame(loop); return; }
-            const dt = 0.016; fx.t += dt;
-            const k = 3.2, neighbor = 10.0, damping = 0.18;
-            for(let i=0;i<fx.N;i++){
-              const left = i>0? fx.h[i-1]:fx.h[i];
-              const right = i<fx.N-1? fx.h[i+1]:fx.h[i];
-              const toward = (fx.target[i] - fx.h[i]) * k;
-              const spread = (left - fx.h[i]) + (right - fx.h[i]);
-              fx.v[i] += (toward + spread*neighbor) * dt;
-              fx.v[i] *= (1.0 - damping * dt);
-            }
-            for(let i=0;i<fx.N;i++){ fx.h[i] += fx.v[i] * dt; fx.h[i] = Math.max(0, Math.min(1, fx.h[i])); }
-            // draw
-            const w = canvas.width, h = canvas.height;
-            ctx.clearRect(0,0,w,h);
-            const grd = ctx.createLinearGradient(0,0,0,h);
-            grd.addColorStop(0, 'rgba(10,74,166,0.88)');
-            grd.addColorStop(1, 'rgba(6,34,96,0.95)');
-            ctx.fillStyle = grd;
-            ctx.globalAlpha = 0.75;
-            ctx.beginPath();
-            ctx.moveTo(0,h);
-            for(let i=0;i<fx.N;i++){
-              const x = i/(fx.N-1) * w;
-              const base = fx.h[i];
-              const wave = Math.sin((i*0.18) + fx.t*2.0) * 0.015 + Math.sin((i*0.07) - fx.t*1.3)*0.01;
-              const y = h * (1 - Math.max(0, Math.min(1, base + wave)));
-              ctx.lineTo(x, y);
-            }
-            ctx.lineTo(w, h);
-            ctx.closePath();
-            ctx.fill();
-            // foam crest
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = 'rgba(255,255,255,0.38)';
-            ctx.beginPath();
-            for(let i=0;i<fx.N;i++){
-              const x = i/(fx.N-1) * w;
-              const base = fx.h[i];
-              const wave = Math.sin((i*0.18) + fx.t*2.0) * 0.015 + Math.sin((i*0.07) - fx.t*1.3)*0.01;
-              const y = h * (1 - Math.max(0, Math.min(1, base + wave)));
-              if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-            }
-            ctx.stroke();
-            ctx.globalAlpha = 1.0;
-            requestAnimationFrame(loop);
-          };
-          fx.running = true; requestAnimationFrame(loop);
-        }
-        ,_spawnWater2D(id){
-          const fx = this.water2d[id]; if(!fx){ this._initWater2D(id); return setTimeout(()=>this._spawnWater2D(id), 30); }
-          let chart = null;
-          if(id==='chartFlow') chart = this.charts.flow;
-          else if(id==='chartPressure') chart = this.charts.pressure;
-          else if(id==='chartBar') chart = this.charts.bar;
-          if(!chart) return;
-          const data = chart.data.datasets[0].data;
-          const dmin = Math.min(...data), dmax = Math.max(...data);
-          for(let i=0;i<fx.N;i++){
-            const t = i/(fx.N-1); const idx = t*(data.length-1);
-            const i0 = Math.floor(idx), i1 = Math.min(data.length-1, i0+1);
-            const frac = idx - i0;
-            const v = data[i0]*(1-frac) + data[i1]*frac;
-            fx.target[i] = (v - dmin) / Math.max(1e-6, (dmax - dmin));
-          }
-          for(let i=0;i<fx.N;i++){ fx.h[i]=0; fx.v[i]=(Math.random()-0.5)*0.6; }
-          for(let s=0;s<10;s++){ const j = Math.floor((0.1 + 0.8*Math.random())*fx.N); fx.v[j] += 2.0*(Math.random()*2-1); }
-          fx.running = true;
-        }
-
-        // Donut water (Canvas 2D) inside ring, colored by segment blues
-        ,_initWaterDonut2D(id){
-          const chart = document.getElementById(id);
-          if(!chart) return;
-          const wrap = chart.parentElement;
-          if(this.water2d[id]) return;
-          const canvas = document.createElement('canvas');
-          canvas.className = 'water2d-canvas-top';
-          wrap.appendChild(canvas);
-          const ctx = canvas.getContext('2d');
-          const size = ()=>{ canvas.width = wrap.clientWidth; canvas.height = wrap.clientHeight; };
-          size(); window.addEventListener('resize', size);
-          const fx = { canvas, ctx, N: 240, h:new Float32Array(240), v:new Float32Array(240), target:new Float32Array(240), running:false, t:0 };
-          this.water2d[id] = fx;
-          const loop = ()=>{
-            if(!fx.running){ requestAnimationFrame(loop); return; }
-            const dt = 0.016; fx.t += dt;
-            const spread = 14.0, damping = 5.5, stiffness = 10.0;
-            for(let i=0;i<fx.N;i++){
-              const left = fx.h[(i-1+fx.N)%fx.N];
-              const right = fx.h[(i+1)%fx.N];
-              const lap = (left + right - 2*fx.h[i]);
-              const toward = (fx.target[i] - fx.h[i]) * stiffness;
-              fx.v[i] += (lap*spread + toward) * dt;
-              fx.v[i] *= Math.max(0, 1 - damping*dt);
-            }
-            for(let i=0;i<fx.N;i++) fx.h[i] += fx.v[i]*dt;
-            // draw ring water clipped per segment
-            const w = canvas.width, h = canvas.height;
-            ctx.clearRect(0,0,w,h);
-            const donutChart = this.charts.donut;
-            if(!donutChart) { requestAnimationFrame(loop); return; }
-            const data = donutChart.data.datasets[0].data;
-            const colors = donutChart.data.datasets[0].backgroundColor;
-            const total = data.reduce((a,b)=>a+b,0);
-            const cx = w/2, cy = h/2;
-            const outerR = Math.min(w,h)*0.45;
-            const innerR = outerR*0.6;
-            let startAngle = -Math.PI/2;
-            for(let s=0;s<data.length;s++){
-              const segAngle = (data[s]/total)*Math.PI*2;
-              const endAngle = startAngle + segAngle;
-              // draw filled ring slice with water level varying by angle
-              ctx.fillStyle = colors[s];
-              ctx.beginPath();
-              // outer edge by small steps
-              const steps = Math.max(24, Math.floor(segAngle * 60));
-              for(let j=0;j<=steps;j++){
-                const t = j/steps; const ang = startAngle + t*segAngle;
-                const idx = Math.floor(((ang+Math.PI*2)%(Math.PI*2)) / (Math.PI*2) * (fx.N-1));
-                const lvl = Math.max(0, Math.min(1, fx.h[idx]));
-                const r = innerR + (outerR-innerR) * lvl;
-                const x = cx + r*Math.cos(ang);
-                const y = cy + r*Math.sin(ang);
-                if(j===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-              }
-              // inner edge back
-              for(let j=steps;j>=0;j--){
-                const t = j/steps; const ang = startAngle + t*segAngle;
-                const x2 = cx + innerR*Math.cos(ang);
-                const y2 = cy + innerR*Math.sin(ang);
-                ctx.lineTo(x2,y2);
-              }
-              ctx.closePath();
-              ctx.fill();
-              startAngle = endAngle;
-            }
-            requestAnimationFrame(loop);
-          };
-          fx.running = true; requestAnimationFrame(loop);
-        }
-        ,_spawnWaterDonut2D(id){
-          const fx = this.water2d[id]; if(!fx){ this._initWaterDonut2D(id); return setTimeout(()=>this._spawnWaterDonut2D(id), 30); }
-          // target: mostly full ring thickness
-          for(let i=0;i<fx.N;i++) fx.target[i] = 0.9;
-          // initialize with small random
-          for(let i=0;i<fx.N;i++){ fx.h[i]=0.0; fx.v[i]=(Math.random()-0.5)*0.8; }
-          // multiple splashes
-          for(let s=0;s<12;s++){ const j = Math.floor(Math.random()*fx.N); fx.v[j] += (Math.random()>0.5?1:-1)*2.2; }
-          fx.running = true;
-        }
-
-        // Line water specialized (uses dataset min/max to rise under curve)
-        ,_initLineWater(id){
-          const canvasHost = document.getElementById(id);
-          if(!canvasHost) return;
-          const wrap = canvasHost.parentElement;
-          if(this.water2d[id]) return;
-          const canvas = document.createElement('canvas');
-          canvas.className = 'water2d-canvas-top';
-          wrap.prepend(canvas);
-          const ctx = canvas.getContext('2d');
-          const resize = ()=>{
-            const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            canvas.width = Math.floor(wrap.clientWidth * dpr);
-            canvas.height = Math.floor(wrap.clientHeight * dpr);
-            canvas.style.width = wrap.clientWidth+'px';
-            canvas.style.height = wrap.clientHeight+'px';
-            ctx.setTransform(dpr,0,0,dpr,0,0);
-          };
-          resize(); window.addEventListener('resize', resize);
-          const N = 220; const fx = { canvas, ctx, N, h:new Float32Array(N), v:new Float32Array(N), target:new Float32Array(N), t:0, running:false };
-          this.water2d[id] = fx;
-          const loop = ()=>{
-            if(!fx.running){ requestAnimationFrame(loop); return; }
-            const dt = 0.016; fx.t += dt;
-            const stiffness = 10.0, spread = 22.0, damping = 4.2;
-            for(let i=0;i<N;i++){
-              const left = i>0? fx.h[i-1]:fx.h[i];
-              const right = i<N-1? fx.h[i+1]:fx.h[i];
-              const toward = (fx.target[i] - fx.h[i]) * stiffness;
-              const lap = (left + right - 2*fx.h[i]);
-              fx.v[i] += (toward + lap*spread) * dt;
-              fx.v[i] *= Math.max(0, 1 - damping*dt);
-            }
-            for(let i=0;i<N;i++) fx.h[i] += fx.v[i]*dt;
-            // draw fill
-            const w = canvas.width / (Math.min(window.devicePixelRatio||1,2));
-            const h = canvas.height / (Math.min(window.devicePixelRatio||1,2));
-            ctx.clearRect(0,0,w,h);
-            const grd = ctx.createLinearGradient(0,0,0,h);
-            grd.addColorStop(0,'rgba(20,90,180,0.9)'); grd.addColorStop(1,'rgba(8,40,120,0.95)');
-            ctx.fillStyle = grd; ctx.beginPath(); ctx.moveTo(0,h);
-            for(let i=0;i<N;i++){
-              const x = i/(N-1) * w;
-              const wave = Math.sin((i*0.2)+fx.t*1.8)*0.01 + Math.sin((i*0.07)-fx.t*1.1)*0.008;
-              const y = h * (1 - Math.max(0, Math.min(1, fx.h[i] + wave)));
-              ctx.lineTo(x,y);
-            }
-            ctx.lineTo(w,h); ctx.closePath(); ctx.fill();
-            // crest
-            ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=2; ctx.beginPath();
-            for(let i=0;i<N;i++){
-              const x = i/(N-1) * w; const wave = Math.sin((i*0.2)+fx.t*1.8)*0.01 + Math.sin((i*0.07)-fx.t*1.1)*0.008; const y = h*(1 - Math.max(0,Math.min(1, fx.h[i]+wave)));
-              if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-            }
-            ctx.stroke();
-            requestAnimationFrame(loop);
-          };
-          fx.running = true; requestAnimationFrame(loop);
-        }
-        ,_spawnLineWater(id){
-          const fx = this.water2d[id]; if(!fx){ this._initLineWater(id); return setTimeout(()=>this._spawnLineWater(id), 30); }
-          const chart = id==='chartFlow'? this.charts.flow : this.charts.pressure;
-          if(!chart) return;
-          const data = chart.data.datasets[0].data;
-          const dmin = Math.min(...data), dmax = Math.max(...data);
-          for(let i=0;i<fx.N;i++){
-            const t = i/(fx.N-1); const idx = t*(data.length-1);
-            const i0 = Math.floor(idx), i1 = Math.min(data.length-1, i0+1);
-            const frac = idx - i0; const v = data[i0]*(1-frac) + data[i1]*frac;
-            fx.target[i] = (v - dmin) / Math.max(1e-6, (dmax-dmin));
-          }
-          for(let i=0;i<fx.N;i++){ fx.h[i]=0; fx.v[i]=(Math.random()-0.5)*0.8; }
-          for(let s=0;s<12;s++){ const j = Math.floor((0.1+0.8*Math.random())*fx.N); fx.v[j] += 2.2*(Math.random()*2-1); }
-          fx.running = true;
-        }
-
-        // Bar water specialized (per-column targets)
-        ,_initBarWater(id){
-          const canvasHost = document.getElementById(id);
-          if(!canvasHost) return;
-          const wrap = canvasHost.parentElement; if(this.water2d[id]) return;
-          const canvas = document.createElement('canvas'); canvas.className='water2d-canvas-top'; wrap.prepend(canvas);
-          const ctx = canvas.getContext('2d');
-          const resize = ()=>{
-            const dpr = Math.min(window.devicePixelRatio||1,2);
-            canvas.width = Math.floor(wrap.clientWidth*dpr); canvas.height=Math.floor(wrap.clientHeight*dpr);
-            canvas.style.width = wrap.clientWidth+'px'; canvas.style.height = wrap.clientHeight+'px'; ctx.setTransform(dpr,0,0,dpr,0,0);
-          };
-          resize(); window.addEventListener('resize', resize);
-          const N = 200; const fx = { canvas, ctx, N, h:new Float32Array(N), v:new Float32Array(N), target:new Float32Array(N), t:0, running:false };
-          this.water2d[id] = fx;
-          const loop = ()=>{
-            if(!fx.running){ requestAnimationFrame(loop); return; }
-            const dt=0.016; fx.t += dt; const stiffness=12.0, spread=18.0, damping=5.0;
-            for(let i=0;i<N;i++){
-              const left = i>0? fx.h[i-1]:fx.h[i]; const right = i<N-1? fx.h[i+1]:fx.h[i];
-              const toward=(fx.target[i]-fx.h[i])*stiffness; const lap=(left+right-2*fx.h[i]);
-              fx.v[i] += (toward + lap*spread)*dt; fx.v[i] *= Math.max(0,1-damping*dt);
-            }
-            for(let i=0;i<N;i++) fx.h[i]+=fx.v[i]*dt;
-            const w = canvas.width/(Math.min(window.devicePixelRatio||1,2)); const h = canvas.height/(Math.min(window.devicePixelRatio||1,2));
-            ctx.clearRect(0,0,w,h); const grd = ctx.createLinearGradient(0,0,0,h); grd.addColorStop(0,'rgba(20,90,180,0.9)'); grd.addColorStop(1,'rgba(8,40,120,0.95)');
-            ctx.fillStyle=grd; ctx.beginPath(); ctx.moveTo(0,h);
-            for(let i=0;i<N;i++){ const x=i/(N-1)*w; const wave=Math.sin((i*0.2)+fx.t*1.9)*0.012+Math.sin((i*0.08)-fx.t*1.2)*0.009; const y=h*(1-Math.max(0,Math.min(1,fx.h[i]+wave))); ctx.lineTo(x,y); }
-            ctx.lineTo(w,h); ctx.closePath(); ctx.fill();
-            ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=2; ctx.beginPath();
-            for(let i=0;i<N;i++){ const x=i/(N-1)*w; const wave=Math.sin((i*0.2)+fx.t*1.9)*0.012+Math.sin((i*0.08)-fx.t*1.2)*0.009; const y=h*(1-Math.max(0,Math.min(1,fx.h[i]+wave))); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); }
-            ctx.stroke(); requestAnimationFrame(loop);
-          }; fx.running=true; requestAnimationFrame(loop);
-        }
-        ,_spawnBarWater(id){
-          const fx = this.water2d[id]; if(!fx){ this._initBarWater(id); return setTimeout(()=>this._spawnBarWater(id),30); }
-          const chart = this.charts.bar; if(!chart) return; const data = chart.data.datasets[0].data;
-          const dmin=Math.min(...data), dmax=Math.max(...data);
-          for(let i=0;i<fx.N;i++){
-            const t=i/(fx.N-1); const idx=Math.min(data.length-1, Math.floor(t*data.length)); const v=data[idx];
-            fx.target[i]=(v-dmin)/Math.max(1e-6,(dmax-dmin));
-          }
-          for(let i=0;i<fx.N;i++){ fx.h[i]=0; fx.v[i]=(Math.random()-0.5)*0.9; }
-          for(let s=0;s<14;s++){ const j=Math.floor((0.1+0.8*Math.random())*fx.N); fx.v[j]+=2.6*(Math.random()*2-1); }
-          fx.running=true;
-        }
-
-        // Water FX per-chart (Three.js shader + 1D shallow-water sim)
-        ,_initWater(id){
-          const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if(prefersReduced || !window.THREE) return;
-          if(this.waterFx[id]) return; // already
-          const chart = document.getElementById(id);
-          if(!chart) return;
-          const wrap = chart.parentElement; // water-wrap
-          const canvas = document.createElement('canvas');
-          canvas.className = 'water-canvas';
-          wrap.prepend(canvas);
-          const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-          renderer.setClearColor(0x000000, 0);
-          const scene = new THREE.Scene();
-          const camera = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-          const uniforms = {
-            uTime: { value: 0 },
-            uRise: { value: 0.0 },
-            uTint: { value: new THREE.Color('#0a4aa6') },
-            uFoam: { value: 0.035 },
-            uSpeed: { value: 0.25 },
-            uHeights: { value: null },
-            uCount: { value: 64 }
-          };
-          const vert = `
-            precision mediump float;
-            attribute vec3 position; attribute vec2 uv; varying vec2 vUv;
-            void main(){ vUv = uv; gl_Position = vec4(position,1.0); }
-          `;
-          const frag = `
-            precision mediump float;
-            varying vec2 vUv; uniform float uTime; uniform float uRise; uniform vec3 uTint; uniform float uFoam; uniform float uSpeed; uniform sampler2D uHeights; uniform float uCount;
-            // hash + noise
-            float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453123); }
-            float noise(vec2 p){ vec2 i = floor(p), f = fract(p); float a = hash(i);
-              float b = hash(i+vec2(1.0,0.0)); float c = hash(i+vec2(0.0,1.0)); float d = hash(i+vec2(1.0,1.0));
-              vec2 u = f*f*(3.0-2.0*f);
-              return mix(a,b,u.x) + (c-a)*u.y*(1.0-u.x) + (d-b)*u.x*u.y; }
-            float fbm(vec2 p){ float v=0.0; float a=0.5; for(int i=0;i<5;i++){ v+= a*noise(p); p*=2.02; a*=0.5; } return v; }
-            void main(){
-              // read target height from 1D texture
-              float hCol = texture2D(uHeights, vec2(vUv.x, 0.5)).r; // 0..1
-              float level = clamp(uRise * hCol, 0.0, 1.0);
-              // waves overlay
-              vec2 uv = vUv*vec2(3.0, 2.0);
-              float t = uTime * uSpeed;
-              float w = fbm(uv + vec2(t*0.6, t*0.2)) * 0.08 + fbm(uv*0.6 - vec2(t*0.3, t*0.5)) * 0.06;
-              float edge = smoothstep(level, level - uFoam - 0.02, vUv.y + w*0.06);
-              vec3 col = uTint;
-              // depth gradient
-              col *= mix(0.9, 1.6, smoothstep(0.0,1.0,level - vUv.y + 0.25));
-              // foam line
-              col += vec3(0.35,0.45,0.65) * smoothstep(0.0,1.0,edge) * 0.35;
-              float alpha = smoothstep(-0.02, 0.08, level - vUv.y + w*0.04);
-              gl_FragColor = vec4(col, alpha);
-            }
-          `;
-          const mat = new THREE.ShaderMaterial({ uniforms, vertexShader:vert, fragmentShader:frag, transparent:true });
-          const geo = new THREE.PlaneGeometry(2,2,1,1);
-          const quad = new THREE.Mesh(geo, mat); scene.add(quad);
-
-          const size = ()=>{
-            const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w,h,false);
-          };
-          size(); window.addEventListener('resize', size);
-          const clock = new THREE.Clock();
-          const animate = ()=>{
-            const dt = clock.getDelta();
-            uniforms.uTime.value += dt;
-            const fx = this.waterFx[id];
-            if(fx && fx.sim){ fx.sim.step(dt); fx.updateTexture(); }
-            renderer.render(scene, camera);
-            this.waterFx[id].raf = requestAnimationFrame(animate);
-          };
-          // placeholder texture
-          const texData = new Uint8Array(64*4);
-          const tex = new THREE.DataTexture(texData, 64, 1, THREE.RGBAFormat);
-          tex.needsUpdate = true; uniforms.uHeights.value = tex; uniforms.uCount.value = 64;
-          this.waterFx[id] = { renderer, scene, camera, uniforms, wrap, canvas, tex, texData, sim:null, raf: requestAnimationFrame(animate) };
-        }
-        ,_spawnWater(id){
-          const fx = this.waterFx[id]; if(!fx) { this._initWater(id); return setTimeout(()=>this._spawnWater(id), 30); }
-          // pick source heights
-          const source = id==='chartFlow' ? this._last.flow : this._last.pressure;
-          if(!source || source.length===0) return;
-          const N = Math.min(256, Math.max(16, source.length));
-          // resample to N columns
-          const heights = new Float32Array(N);
-          for(let i=0;i<N;i++){
-            const t = i/(N-1);
-            const idx = t*(source.length-1);
-            const i0 = Math.floor(idx), i1 = Math.min(source.length-1, i0+1);
-            const frac = idx - i0;
-            heights[i] = source[i0]*(1-frac) + source[i1]*frac;
-          }
-          // init sim
-          const h = new Float32Array(N); const v = new Float32Array(N); const target = heights;
-          for(let i=0;i<N;i++){ h[i]=0.0; v[i]= (Math.random()-0.5)*0.2; }
-          // splash impulses (pronounced)
-          for(let s=0;s<6;s++){ const j = Math.floor((0.15 + 0.7*Math.random())*N); v[j] += 1.2*(Math.random()*2-1); }
-          const k = 2.0; // spring toward target
-          const damping = 0.18;
-          const neighbor = 6.0; // wave coupling
-          const step = (dt)=>{
-            const a = Math.min(0.033, dt);
-            for(let i=0;i<N;i++){
-              const left = i>0? h[i-1]:h[i];
-              const right = i<N-1? h[i+1]:h[i];
-              const toward = (target[i] - h[i]) * k;
-              const spread = (left - h[i]) + (right - h[i]);
-              v[i] += (toward + spread*neighbor) * a;
-              v[i] *= (1.0 - damping * a);
-            }
-            for(let i=0;i<N;i++){ h[i] += v[i] * a; h[i] = Math.max(0.0, Math.min(1.0, h[i])); }
-          };
-          fx.sim = { step };
-          // texture wiring
-          const texW = N;
-          fx.texData = new Uint8Array(texW*4);
-          fx.tex.dispose();
-          fx.tex = new THREE.DataTexture(fx.texData, texW, 1, THREE.RGBAFormat);
-          fx.tex.needsUpdate = true;
-          fx.uniforms.uHeights.value = fx.tex;
-          fx.uniforms.uCount.value = texW;
-          fx.updateTexture = ()=>{
-            for(let i=0;i<texW;i++){
-              const val = Math.max(0, Math.min(1, h[i]));
-              const idx = i*4; fx.texData[idx] = Math.floor(val*255); fx.texData[idx+1]=0; fx.texData[idx+2]=0; fx.texData[idx+3]=255;
-            }
-            fx.tex.needsUpdate = true;
-          };
-          // animate rise and swoosh
-          if(window.gsap){
-            fx.uniforms.uRise.value = 0.0;
-            gsap.to(fx.uniforms.uRise, { value: 1.0, duration: 1.8, ease:'power2.out' });
-            gsap.fromTo(fx.uniforms.uSpeed, { value: 0.6 }, { value: 0.25, duration: 2.2, ease:'power2.out' });
-          } else {
-            fx.uniforms.uRise.value = 1.0;
-          }
-        }
-      }
+      };
     }
   </script>
-  <script>
-    (function(){
-      const initHeroField = () => {
-        const THREE = window.THREE;
-        if(!THREE) return;
-        const container = document.querySelector('[data-hero]');
-        const canvas = document.getElementById('heroParticles');
-        const wordEl = document.querySelector('[data-hero-word]');
-        if(!container || !canvas || !wordEl) return;
 
-        if(!supportsWebGL()){
-          canvas.remove();
-          return;
-        }
-
-        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const particleGoal = prefersReduced ? 20000 : 60000;
-
-        const PARTICLE_VERT = `
-precision highp float;
-
-attribute vec3 position;
-attribute float aSeed;
-
-uniform float uTime;
-uniform vec2 uMouse;
-uniform float uHover;
-uniform float uPointSize;
-uniform float uMotion;
-
-varying float vOpacity;
-
-vec3 mod289(vec3 x){ return x - floor(x * (1.0 / 289.0)) * 289.0; }
-vec2 mod289(vec2 x){ return x - floor(x * (1.0 / 289.0)) * 289.0; }
-vec3 permute(vec3 x){ return mod289(((x * 34.0) + 1.0) * x); }
-
-float snoise(vec2 v){
-  const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
-  vec2 i = floor(v + dot(v, C.yy));
-  vec2 x0 = v - i + dot(i, C.xx);
-  vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
-  vec4 x12 = x0.xyxy + C.xxzz;
-  x12.xy -= i1;
-  vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
-  vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
-  m = m * m;
-  m = m * m;
-  vec3 x = 2.0 * fract(p * C.www) - 1.0;
-  vec3 h = abs(x) - 0.5;
-  vec3 ox = floor(x + 0.5);
-  vec3 a0 = x - ox;
-  m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
-  vec3 g;
-  g.x = a0.x * x0.x + h.x * x0.y;
-  g.y = a0.y * x12.x + h.y * x12.y;
-  g.z = a0.z * x12.z + h.z * x12.w;
-  return 130.0 * dot(m, g);
-}
-
-float falloff(float d, float radius){
-  float x = clamp(d / radius, 0.0, 1.0);
-  float smooth = 1.0 - x * x * (3.0 - 2.0 * x);
-  return smooth / (0.18 + d * 14.0);
-}
-
-void main(){
-  vec2 pos = position.xy;
-  float time = uTime * 0.25 + aSeed * 6.0;
-  float n = snoise(pos * 1.8 + vec2(time, -time));
-  vec2 drift = vec2(cos(n * 6.28318 + aSeed), sin(n * 6.28318 - aSeed)) * 0.04 * uMotion;
-  pos += drift;
-
-  vec2 delta = pos - uMouse;
-  float dist = length(delta) + 1e-6;
-  float repulse = falloff(dist, 0.45) * uHover;
-  pos += normalize(delta) * repulse * 0.42;
-
-  vOpacity = clamp(0.5 + repulse * 1.2, 0.45, 1.0);
-
-  gl_PointSize = uPointSize;
-  gl_Position = vec4(pos, 0.0, 1.0);
-}
-`;
-
-        const PARTICLE_FRAG = `
-precision mediump float;
-
-varying float vOpacity;
-
-void main(){
-  vec2 p = gl_PointCoord - 0.5;
-  float d = dot(p, p);
-  if(d > 0.25) discard;
-  float alpha = smoothstep(0.25, 0.0, d) * vOpacity;
-  vec3 color = vec3(0.47, 0.85, 0.98);
-  gl_FragColor = vec4(color, alpha);
-}
-`;
-
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias:false, alpha:true });
-        renderer.setClearColor(0x000000, 0);
-        const scene = new THREE.Scene();
-        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
-
-        const uniforms = {
-          uTime: { value: 0 },
-          uMouse: { value: new THREE.Vector2(2, 2) },
-          uHover: { value: 0 },
-          uPointSize: { value: 2.0 },
-          uMotion: { value: prefersReduced ? 0.45 : 1.0 }
-        };
-
-        const material = new THREE.ShaderMaterial({
-          vertexShader: PARTICLE_VERT,
-          fragmentShader: PARTICLE_FRAG,
-          uniforms,
-          transparent: true,
-          depthWrite: false,
-          depthTest: false,
-          blending: THREE.AdditiveBlending
-        });
-
-        const points = new THREE.Points(new THREE.BufferGeometry(), material);
-        points.frustumCulled = false;
-        scene.add(points);
-
-        const rebuildGeometry = () => {
-          const sample = sampleText(wordEl.textContent || 'VodAct', particleGoal);
-          const nextGeometry = new THREE.BufferGeometry();
-          nextGeometry.setAttribute('position', new THREE.BufferAttribute(sample.positions, 3));
-          nextGeometry.setAttribute('aSeed', new THREE.BufferAttribute(sample.seeds, 1));
-          const previous = points.geometry;
-          points.geometry = nextGeometry;
-          if(previous) previous.dispose();
-        };
-
-        const resize = () => {
-          const rect = container.getBoundingClientRect();
-          const width = Math.max(1, rect.width);
-          const height = Math.max(1, rect.height);
-          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-          renderer.setPixelRatio(dpr);
-          renderer.setSize(width, height, false);
-          uniforms.uPointSize.value = (prefersReduced ? 1.4 : 2.2) * dpr;
-        };
-
-        const updateMouse = (event) => {
-          const rect = container.getBoundingClientRect();
-          const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-          const y = -(((event.clientY - rect.top) / rect.height) * 2 - 1);
-          uniforms.uMouse.value.set(x, y);
-        };
-
-        const resetMouse = () => {
-          uniforms.uMouse.value.set(2, 2);
-        };
-
-        const setHover = (value) => {
-          if(window.gsap){
-            gsap.to(uniforms.uHover, { value, duration: value ? 0.35 : 0.6, ease:'power2.out' });
-          } else {
-            uniforms.uHover.value = value;
-          }
-        };
-
-        let frameId = 0;
-        let running = true;
-        const animate = (time) => {
-          if(!running) return;
-          uniforms.uTime.value = time * 0.001;
-          renderer.render(scene, camera);
-          frameId = requestAnimationFrame(animate);
-        };
-
-        const stop = () => {
-          running = false;
-          if(frameId) cancelAnimationFrame(frameId);
-        };
-
-        const start = () => {
-          if(running) return;
-          running = true;
-          frameId = requestAnimationFrame(animate);
-        };
-
-        let rebuildTimer = 0;
-        const handleResize = () => {
-          resize();
-          if(prefersReduced) return;
-          if(rebuildTimer) clearTimeout(rebuildTimer);
-          rebuildTimer = window.setTimeout(rebuildGeometry, 220);
-        };
-
-        rebuildGeometry();
-        resize();
-        frameId = requestAnimationFrame(animate);
-
-        if(!prefersReduced){
-          container.addEventListener('pointermove', updateMouse);
-          container.addEventListener('pointerleave', () => { resetMouse(); setHover(0); });
-        } else {
-          container.addEventListener('pointermove', updateMouse);
-          container.addEventListener('pointerleave', () => { resetMouse(); setHover(0); });
-        }
-
-        wordEl.addEventListener('pointerenter', () => setHover(1));
-        wordEl.addEventListener('pointerleave', () => setHover(0));
-
-        window.addEventListener('resize', handleResize);
-        document.addEventListener('visibilitychange', () => {
-          if(document.hidden){
-            stop();
-            resetMouse();
-            setHover(0);
-          } else {
-            resize();
-            start();
-          }
-        });
-
-        function supportsWebGL(){
-          try {
-            const testCanvas = document.createElement('canvas');
-            return !!(testCanvas.getContext('webgl2') || testCanvas.getContext('webgl'));
-          } catch (err) {
-            return false;
-          }
-        }
-
-        const maskCache = new Map();
-        function getMaskData(text){
-          const key = text.toUpperCase();
-          if(maskCache.has(key)) return maskCache.get(key);
-          const width = 2048;
-          const height = 1024;
-          const offscreen = document.createElement('canvas');
-          offscreen.width = width;
-          offscreen.height = height;
-          const ctx = offscreen.getContext('2d');
-          if(!ctx) return null;
-          ctx.fillStyle = 'black';
-          ctx.fillRect(0, 0, width, height);
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          const padding = 0.12;
-          const baseSize = 512;
-          const family = 'Inter, Segoe UI, sans-serif';
-          ctx.font = `900 ${baseSize}px ${family}`;
-          const metrics = ctx.measureText(key);
-          const desiredWidth = width * (1 - padding * 2);
-          const widthScale = desiredWidth / Math.max(metrics.width, 1);
-          let fontSize = baseSize * widthScale;
-          ctx.font = `900 ${fontSize}px ${family}`;
-          const metrics2 = ctx.measureText(key);
-          const metricsHeight = (metrics2.actualBoundingBoxAscent + metrics2.actualBoundingBoxDescent) || fontSize;
-          const desiredHeight = height * (1 - padding * 2);
-          if(metricsHeight > 0){
-            const heightScale = desiredHeight / metricsHeight;
-            if(heightScale < 1) fontSize *= heightScale;
-            ctx.font = `900 ${fontSize}px ${family}`;
-          }
-          ctx.fillStyle = 'white';
-          ctx.fillText(key, width / 2, height / 2);
-          const image = ctx.getImageData(0, 0, width, height);
-          const record = { width, height, data: image.data };
-          maskCache.set(key, record);
-          return record;
-        }
-
-        function sampleText(text, count){
-          const mask = getMaskData(text);
-          if(!mask){
-            return {
-              positions: new Float32Array(3),
-              seeds: new Float32Array(1),
-              count: 1
-            };
-          }
-          const positions = new Float32Array(count * 3);
-          const seeds = new Float32Array(count);
-          let accepted = 0;
-          let tries = 0;
-          const maxTries = count * 30;
-          while(accepted < count && tries < maxTries){
-            tries++;
-            const x = Math.random() * mask.width;
-            const y = Math.random() * mask.height;
-            const idx = ((y | 0) * mask.width + (x | 0)) * 4;
-            if(mask.data[idx] > 180){
-              const nx = x / mask.width * 2 - 1;
-              const ny = -((y / mask.height) * 2 - 1);
-              positions[accepted * 3] = nx + (Math.random() - 0.5) * 0.0025;
-              positions[accepted * 3 + 1] = ny + (Math.random() - 0.5) * 0.0025;
-              positions[accepted * 3 + 2] = 0;
-              seeds[accepted] = Math.random();
-              accepted++;
-            }
-          }
-          if(accepted < count){
-            return {
-              positions: positions.slice(0, accepted * 3),
-              seeds: seeds.slice(0, accepted),
-              count: accepted
-            };
-          }
-          return { positions, seeds, count: accepted };
-        }
-
-      };
-
-      if(document.readyState === 'complete' || document.readyState === 'interactive'){
-        requestAnimationFrame(initHeroField);
-      } else {
-        document.addEventListener('DOMContentLoaded', () => initHeroField());
-      }
-    })();
-  </script>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
